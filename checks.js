@@ -1,0 +1,157 @@
+// Marketplace main-image checks. Pure pixel math on RGBA data, no AI, runs in browser or Node.
+// Rule sources (checked 11 Dec 2026), see RULES.md.
+
+const RULES = {
+  amazon: {
+    name: "Amazon main image", hardMin: 500, minSide: 1000, recSide: 1600, maxSide: 10000,
+    bg: "white255", fill: 0.85, maxMB: null, types: ["image/jpeg", "image/png", "image/gif", "image/tiff"],
+  },
+  tiktok: {
+    name: "TikTok Shop main image", minW: 600, minH: 600, ratio: [3 / 4, 4 / 3],
+    bg: "solid", fill: 0.60, maxMB: 10, types: ["image/jpeg", "image/png"],
+  },
+  temu: {
+    name: "Temu carousel image (non-apparel)", minW: 800, minH: 800, ratio: [1, 1],
+    bg: null, fill: null, maxMB: 3, types: ["image/jpeg", "image/png"],
+  },
+};
+
+const px = (d, i) => [d[i], d[i + 1], d[i + 2]];
+const isWhite = (r, g, b) => r === 255 && g === 255 && b === 255;
+const nearWhite = (r, g, b) => Math.min(r, g, b) >= 235 && !isWhite(r, g, b);
+
+// Background = light pixels (min channel >= 235) reachable from the image border.
+// White parts inside the product aren't reachable, so they're left alone.
+// shortcut: a white product touching a white background can merge with it; fine for a pre-check.
+function bgMask({ width: w, height: h, data: d }) {
+  const mask = new Uint8Array(w * h), stack = [];
+  const light = p => { const i = p * 4; return Math.min(d[i], d[i + 1], d[i + 2]) >= 235; };
+  for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
+  for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1);
+  let offWhite = 0;
+  while (stack.length) {
+    const p = stack.pop();
+    if (mask[p] || !light(p)) continue;
+    mask[p] = 1;
+    const i = p * 4;
+    if (!isWhite(d[i], d[i + 1], d[i + 2])) offWhite++;
+    const x = p % w;
+    if (x > 0) stack.push(p - 1); if (x < w - 1) stack.push(p + 1);
+    if (p >= w) stack.push(p - w); if (p < w * (h - 1)) stack.push(p + w);
+  }
+  return { mask, offWhite };
+}
+const haloPixels = img => bgMask(img).offWhite;
+
+// Copy of the image with the background set to exactly 255 white.
+function whiten(img) {
+  const { mask } = bgMask(img), data = new Uint8ClampedArray(img.data);
+  for (let p = 0; p < mask.length; p++) if (mask[p]) data.set([255, 255, 255, 255], p * 4);
+  return { width: img.width, height: img.height, data };
+}
+
+// Box around everything that isn't pure white.
+function productBox({ width: w, height: h, data: d }) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (Math.min(d[i], d[i + 1], d[i + 2]) < 250) {
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+  }
+  return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
+// Where to draw the product on a new square canvas so it meets the marketplace's fill rule.
+const FIX = { amazon: { size: 2000, fill: 0.9 }, tiktok: { size: 1200, fill: 0.8 }, temu: { size: 1200, fill: 0.85 } };
+function layout(box, ruleKey) {
+  const { size, fill } = FIX[ruleKey];
+  const scale = (size * fill) / Math.max(box.w, box.h);
+  const dw = Math.round(box.w * scale), dh = Math.round(box.h * scale);
+  return { size, scale, dx: (size - dw) >> 1, dy: (size - dh) >> 1, dw, dh };
+}
+
+// Measures everything once; checks below only read these numbers.
+function analyze(img) {
+  const { width: w, height: h, data: d } = img;
+  const band = Math.max(2, Math.round(Math.min(w, h) * 0.01));
+  let n = 0, white = 0, near = 0, minC = 255, sum = [0, 0, 0];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (x >= band && x < w - band && y >= band && y < h - band) continue;
+    const [r, g, b] = px(d, (y * w + x) * 4);
+    n++; sum[0] += r; sum[1] += g; sum[2] += b;
+    if (isWhite(r, g, b)) white++; else if (nearWhite(r, g, b)) near++;
+    minC = Math.min(minC, r, g, b);
+  }
+  const bgColor = sum.map(s => s / n);
+  // Product = pixels clearly different from the background colour.
+  let x0 = w, y0 = h, x1 = -1, y1 = -1, spread = 0;
+  const nearAll = haloPixels(img);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, [r, g, b] = px(d, i);
+    const dist = Math.max(Math.abs(r - bgColor[0]), Math.abs(g - bgColor[1]), Math.abs(b - bgColor[2]));
+    if (dist > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  for (let y = 0; y < h; y += Math.max(1, Math.floor(h / 50))) for (const x of [0, w - 1]) {
+    const [r, g, b] = px(d, (y * w + x) * 4);
+    spread = Math.max(spread, Math.abs(r - bgColor[0]), Math.abs(g - bgColor[1]), Math.abs(b - bgColor[2]));
+  }
+  const found = x1 >= 0;
+  const bw = found ? x1 - x0 + 1 : 0, bh = found ? y1 - y0 + 1 : 0;
+  return {
+    w, h,
+    borderWhitePct: (white / n) * 100, borderNearWhitePct: (near / n) * 100, borderMin: minC,
+    bgSpread: spread, found,
+    fill: found ? Math.max(bw / w, bh / h) : 0,
+    touchesEdge: found && (x0 === 0 || y0 === 0 || x1 === w - 1 || y1 === h - 1),
+    // shortcut: halo = average thickness of the off-white band around the product; real
+    // edges are ~1-2 px of anti-aliasing. Upgrade to a proper edge-distance map if it misfires.
+    fringe: found ? nearAll / (2 * (bw + bh)) : 0,
+  };
+}
+
+function checkImage(img, meta, ruleKey) {
+  const R = RULES[ruleKey], a = analyze(img), out = [];
+  const add = (status, msg, fix = "") => out.push({ status, msg, fix });
+  const long = Math.max(a.w, a.h);
+
+  if (meta.type && !R.types.includes(meta.type)) add("fail", `File type ${meta.type} not accepted`, `Use ${R.types.map(t => t.split("/")[1].toUpperCase()).join(", ")}`);
+  if (R.maxMB && meta.bytes > R.maxMB * 1e6) add("fail", `File is ${(meta.bytes / 1e6).toFixed(1)} MB, limit ${R.maxMB} MB`, "Export at lower JPEG quality");
+
+  if (R.hardMin) {
+    if (long < R.hardMin) add("fail", `Longest side ${long}px, minimum ${R.hardMin}px`, `Re-export at ${R.recSide}px+`);
+    else if (long < R.minSide) add("fail", `Longest side ${long}px: no zoom below ${R.minSide}px`, `Re-export at ${R.recSide}px+`);
+    else if (long < R.recSide) add("warn", `Longest side ${long}px; ${R.recSide}px+ recommended for best zoom`);
+    else if (long > R.maxSide) add("fail", `Longest side ${long}px, maximum ${R.maxSide}px`, "Downscale");
+    else add("pass", `Size ${a.w}×${a.h}px`);
+  } else {
+    if (a.w < R.minW || a.h < R.minH) add("fail", `Size ${a.w}×${a.h}px, minimum ${R.minW}×${R.minH}px`, "Re-export larger");
+    else add("pass", `Size ${a.w}×${a.h}px`);
+  }
+  if (R.ratio) {
+    const r = a.w / a.h, [lo, hi] = R.ratio;
+    if (r < lo - 0.01 || r > hi + 0.01) add("fail", `Aspect ratio ${r.toFixed(2)}, needs ${lo === hi ? "1:1" : "between 3:4 and 4:3"}`, "Pad with background to square");
+    else add("pass", `Aspect ratio ${r.toFixed(2)}`);
+  }
+
+  if (R.bg === "white255") {
+    if (a.borderWhitePct >= 99) add("pass", "Background is pure white (255,255,255)");
+    else if (a.borderWhitePct + a.borderNearWhitePct >= 95) add("fail", `Background looks white but isn't pure white (darkest edge value ${a.borderMin}; only ${a.borderWhitePct.toFixed(0)}% exactly 255)`, "Set background to exactly RGB 255,255,255. Near-white can get the listing suppressed");
+    else add("fail", `Background is not white (${a.borderWhitePct.toFixed(0)}% of edge pixels are pure white)`, "Remove background and place on pure white");
+  } else if (R.bg === "solid") {
+    if (a.bgSpread <= 12) add("pass", "Background is one solid colour");
+    else add("fail", "Background is not one solid colour", "Use a plain background; white recommended");
+  }
+
+  if (R.fill) {
+    if (!a.found) add("fail", "No product found on the background");
+    else if (a.fill >= R.fill) add("pass", `Product fills ${(a.fill * 100).toFixed(0)}% of the frame (needs ${R.fill * 100}%)`);
+    else add("fail", `Product fills ${(a.fill * 100).toFixed(0)}% of the frame, needs ${R.fill * 100}%`, "Crop closer to the product");
+  }
+  if (a.touchesEdge && R.bg) add("warn", "Product touches the image edge, may look cropped", "Leave a small margin; show the whole product");
+  if (R.bg === "white255" && a.found && a.fringe > 3) add("warn", "Wide off-white band around the product (grey halo, or a soft shadow)", "If it is a cut-out halo, re-cut the edges; a natural shadow is usually fine");
+  out.push({ status: "info", msg: "Not checked yet: text, logos, watermarks, props (coming with AI check)" });
+  return out;
+}
+
+if (typeof module !== "undefined") module.exports = { RULES, FIX, analyze, checkImage, bgMask, whiten, productBox, layout };
