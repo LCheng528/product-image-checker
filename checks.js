@@ -14,6 +14,18 @@ const RULES = {
     name: "Temu carousel image (non-apparel)", minW: 800, minH: 800, ratio: [1, 1],
     bg: null, fill: null, maxMB: 3, types: ["image/jpeg", "image/png"],
   },
+  walmart: {
+    name: "Walmart main image", minW: 1500, minH: 1500, ratio: [1, 1],
+    bg: "white255", fill: null, maxMB: 5, types: ["image/jpeg", "image/png", "image/bmp"],
+  },
+  ebay: {
+    name: "eBay photo", hardMin: 500, minSide: 500, recSide: 1600, maxSide: Infinity,
+    bg: null, fill: null, maxMB: 12, types: ["image/jpeg", "image/png", "image/gif", "image/tiff", "image/bmp", "image/webp", "image/heic", "image/avif"],
+  },
+  etsy: {
+    name: "Etsy first listing photo", minW: 635, minH: 635,
+    bg: null, fill: null, maxMB: null, types: ["image/jpeg", "image/png", "image/gif", "image/svg+xml", "image/heic"],
+  },
 };
 
 const px = (d, i) => [d[i], d[i + 1], d[i + 2]];
@@ -63,7 +75,8 @@ function productBox({ width: w, height: h, data: d }) {
 }
 
 // Where to draw the product on a new square canvas so it meets the marketplace's fill rule.
-const FIX = { amazon: { size: 2000, fill: 0.9 }, tiktok: { size: 1200, fill: 0.8 }, temu: { size: 1200, fill: 0.85 } };
+const FIX = { amazon: { size: 2000, fill: 0.9 }, tiktok: { size: 1200, fill: 0.8 }, temu: { size: 1200, fill: 0.85 },
+  walmart: { size: 2200, fill: 0.9 }, ebay: { size: 1600, fill: 0.85 }, etsy: { size: 2000, fill: 0.85 } };
 function layout(box, ruleKey) {
   const { size, fill } = FIX[ruleKey];
   const scale = (size * fill) / Math.max(box.w, box.h);

@@ -52,3 +52,13 @@ const L = layout(box, "amazon");
 assert.strictEqual(L.dw, 1800); assert.strictEqual(L.dx, 100);
 assert(checkImage(img(400, 400, [255, 255, 255], 0.5, 6), meta, "amazon")); // smoke
 console.log("fix helpers OK");
+
+r = checkImage(img(1200, 1200, [255, 255, 255], 0.9), meta, "walmart");
+assert(r.some(x => x.status === "fail" && x.msg.includes("minimum 1500")), "Walmart needs 1500px");
+r = checkImage(img(2200, 2200, [250, 250, 250], 0.9), meta, "walmart");
+assert(r.some(x => x.status === "fail" && x.msg.startsWith("Background looks white")), "Walmart pure white");
+r = checkImage(img(600, 400, [200, 100, 100], 0.5), meta, "ebay");
+assert.deepStrictEqual(statuses(r), [], "eBay accepts coloured bg at 600px");
+r = checkImage(img(600, 600, [255, 255, 255], 0.9), meta, "etsy");
+assert(r.some(x => x.status === "fail" && x.msg.includes("minimum 635")), "Etsy 635px");
+console.log("new marketplaces OK");

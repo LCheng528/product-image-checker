@@ -20,3 +20,17 @@
 - **Temu:** partner-us Product Listing Instructions (Oct 2025): non-apparel carousel 1:1, ≥800×800, ≤3 MB.
 
 Recheck every few months; rules drift.
+
+## Added 11 Dec 2026
+| Rule | Walmart main | eBay | Etsy first photo |
+|---|---|---|---|
+| Background | Seamless white RGB 255 | Not required (white/neutral recommended) | Not required |
+| Size | ≥1500×1500 for zoom, 2200 recommended | ≥500px longest side, ~1600 recommended | ≥635px both sides; 2000+ recommended |
+| Aspect | 1:1 | Any (1:1 or 16:9 look best) | Landscape or square |
+| File | JPEG/JPG/PNG/BMP, no GIF, ≤5 MB | JPEG/PNG/GIF/TIFF/BMP/WEBP/HEIC/AVIF, ≤12 MB | JPG/GIF/PNG/SVG/HEIC; transparent PNG shows black |
+| Content | No watermarks, logos, seller names, promo text, unincluded accessories | No borders, added text/artwork, watermarks | One unedited real photo per listing; no misleading edits |
+
+**Sources:**
+- **Walmart:** marketplacelearn.walmart.com "Product detail page: Image guidelines & requirements" (updated 12 May 2026), and Walmart Content Standards PDF (Apr 2026).
+- **eBay:** ebay.com/help Picture policy (id 4370) and Adding pictures to listings (id 4148).
+- **Etsy:** help.etsy.com "Requirements and Best Practices for Images in Your Etsy Shop".
