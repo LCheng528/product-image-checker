@@ -6,253 +6,445 @@
 <meta name="google-site-verification" content="nylv3R91HZ7BrNcqTHchlXIds2RVYpPB75RdfY7GVlo">
 <title>Free Product Image Checker &amp; Fixer: Amazon, Walmart, TikTok Shop, Temu</title>
 <meta name="description" content="Check and fix product photos for Amazon (pure white 255, 85% fill, 1000px zoom), TikTok Shop and Temu main image rules. Scan a whole Shopify store. Free, private: images never leave your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0a0c12; --panel:#121621; --panel2:#171c29; --line:#252c3b; --ink:#eef1f7; --muted:#9aa3b6; --accent:#7c5cff; --accent2:#ff5ca8; --ok:#22c47a; --bad:#ff5a5a; --warn:#f5a524; }
+  :root {
+    --night:#0A1124; --panel:#101a35; --panel2:#152042; --line:#22305a; --line2:#2e3f72;
+    --ink:#EEF2FF; --body:#B6C0DE; --muted:#8390b5;
+    --violet:#8B6CFF; --blue:#5B7CFF; --cyan:#2FD1F0; --mint:#3BE8A0; --coral:#FF4D6D; --gold:#FFD66E;
+    --grad:linear-gradient(100deg,var(--violet),var(--blue) 50%,var(--cyan));
+    --r-lg:22px; --r-md:14px; --r-sm:10px;
+    --ease:cubic-bezier(.2,.8,.2,1);
+    --max:1400px;
+  }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
-  body { margin:0; font:15px/1.55 Inter, system-ui, -apple-system, Segoe UI, sans-serif; color:var(--ink); background:var(--bg); }
-  a { color:#b9a8ff; }
-  .wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
-  .grad { background:linear-gradient(90deg,#9b87ff,var(--accent2) 60%,#ffb36b); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  /* nav */
-  nav { position:sticky; top:0; z-index:20; background:rgba(10,12,18,.8); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
-  nav .wrap { display:flex; align-items:center; gap:22px; height:60px; }
-  .brand { display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font-weight:700; }
-  .brand img { width:28px; height:28px; border-radius:7px; }
-  nav .links { display:flex; gap:20px; margin-left:auto; font-size:.92rem; }
-  nav .links a { color:var(--muted); text-decoration:none; } nav .links a:hover { color:var(--ink); }
-  /* hero */
-  .hero { position:relative; overflow:hidden; padding:64px 0 34px; text-align:center; }
-  .hero::before { content:""; position:absolute; inset:-200px -100px auto; height:620px; background:radial-gradient(closest-side,rgba(124,92,255,.35),transparent 70%), radial-gradient(closest-side at 75% 40%,rgba(255,92,168,.22),transparent 70%); pointer-events:none; }
-  .hero > * { position:relative; }
-  .chip { display:inline-flex; gap:8px; align-items:center; border:1px solid var(--line); background:rgba(255,255,255,.04); padding:5px 14px; border-radius:999px; font-size:.82rem; color:var(--muted); }
-  .chip b { color:var(--ok); }
-  h1 { font-size:clamp(2.1rem,5vw,3.6rem); line-height:1.08; letter-spacing:-.035em; margin:18px auto 14px; max-width:820px; }
-  .lead { color:var(--muted); font-size:1.12rem; margin:0 auto; max-width:660px; }
-  .trust { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin:18px 0 0; color:var(--muted); font-size:.88rem; }
-  .trust span::before { content:"✓ "; color:var(--ok); font-weight:700; }
-  .stage { display:grid; grid-template-columns:1.25fr 1fr; gap:22px; margin-top:38px; text-align:left; align-items:stretch; }
-  @media (max-width:860px) { .stage { grid-template-columns:1fr; } nav .links a:not(.cta) { display:none; } }
-  /* tool */
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px; margin:0; box-shadow:0 20px 60px rgba(0,0,0,.35); }
-  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .tabs button, .pills button { font:inherit; font-size:.88rem; border:1px solid var(--line); background:transparent; padding:7px 13px; border-radius:999px; cursor:pointer; color:var(--muted); }
-  .tabs button.on, .pills button.on { background:var(--ink); color:#0a0c12; border-color:var(--ink); font-weight:600; }
-  .pills { margin-top:12px; }
-  .label { font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-right:2px; }
-  #drop { margin-top:14px; border:2px dashed #3a4357; border-radius:14px; padding:46px 20px; text-align:center; cursor:pointer; color:var(--muted); transition:.15s; background:rgba(255,255,255,.02); }
-  #drop.over, #drop:hover { border-color:var(--accent); background:rgba(124,92,255,.08); color:var(--ink); }
-  #drop .big { display:block; font-size:1.15rem; color:var(--ink); font-weight:600; margin-bottom:4px; }
-  #drop .icon { font-size:2rem; display:block; margin-bottom:6px; }
-  .shop { margin-top:14px; display:flex; gap:10px; }
-  .shop input { flex:1; font:inherit; padding:11px 13px; border:1px solid var(--line); border-radius:10px; background:var(--panel2); color:var(--ink); }
-  .btn { font:inherit; border:0; background:linear-gradient(90deg,var(--accent),#a35cff); color:#fff; padding:10px 18px; border-radius:10px; cursor:pointer; font-weight:600; text-decoration:none; display:inline-block; }
-  .btn:hover { filter:brightness(1.1); }
-  .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); font-weight:500; }
-  .btn:disabled { opacity:.45; cursor:default; filter:none; }
-  .btn.lg { padding:13px 26px; font-size:1.02rem; border-radius:12px; }
+  body { margin:0; font:16px/1.6 Figtree, system-ui, sans-serif; color:var(--body); background:var(--night); overflow-x:hidden; }
+  body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(900px 600px at 85% -10%,rgba(91,124,255,.22),transparent 60%), radial-gradient(700px 500px at -5% 30%,rgba(139,108,255,.16),transparent 60%), radial-gradient(800px 600px at 50% 120%,rgba(47,209,240,.10),transparent 60%); }
+  h1,h2,h3 { font-family:"Bricolage Grotesque", Figtree, sans-serif; color:var(--ink); letter-spacing:-.025em; }
+  a { color:var(--cyan); }
+  :focus-visible { outline:2px solid var(--cyan); outline-offset:3px; border-radius:8px; }
+  .wrap { max-width:var(--max); margin:0 auto; padding:0 32px; }
   .hidden { display:none !important; }
-  #status { color:var(--muted); font-size:.9rem; margin-top:10px; min-height:1.2em; }
-  .note { font-size:.82rem; color:var(--muted); margin:-4px 0 10px; }
-  /* before/after demo */
-  .demo { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:14px; display:flex; flex-direction:column; }
-  .ba { position:relative; aspect-ratio:1; border-radius:12px; overflow:hidden; user-select:none; }
-  .ba svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
-  .ba .after { clip-path:inset(0 0 0 var(--cut,50%)); }
-  .ba .line { position:absolute; top:0; bottom:0; left:var(--cut,50%); width:2px; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.15); pointer-events:none; }
-  .ba .line::after { content:"⇆"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:34px; height:34px; border-radius:50%; background:#fff; color:#333; display:grid; place-items:center; font-size:15px; box-shadow:0 2px 10px rgba(0,0,0,.3); }
-  .ba input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; margin:0; }
-  .tag { position:absolute; bottom:10px; padding:4px 10px; border-radius:999px; font-size:.76rem; font-weight:600; color:#fff; pointer-events:none; }
-  .tag.l { left:10px; background:var(--bad); } .tag.r { right:10px; background:var(--ok); }
-  .demo p { margin:12px 4px 2px; color:var(--muted); font-size:.86rem; }
-  /* marketplaces strip */
-  .strip { display:flex; justify-content:center; gap:34px; flex-wrap:wrap; padding:26px 0 8px; color:#6f7890; font-weight:700; font-size:1.05rem; letter-spacing:-.01em; }
-  .strip small { width:100%; text-align:center; font-weight:500; font-size:.78rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:-14px; }
-  /* results */
-  #sumPanel { margin:28px 0 18px; }
-  #summary { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
-  .stat b { display:block; font-size:1.6rem; line-height:1.1; }
-  .stat span { color:var(--muted); font-size:.85rem; }
-  .stat.bad b { color:var(--bad); } .stat.ok b { color:var(--ok); }
+  .v { font-weight:700; font-variant-numeric:tabular-nums; padding:0 .3em; border-radius:6px; white-space:nowrap; }
+  .v.ok { color:var(--mint); background:rgba(59,232,160,.12); }
+  .v.bad { color:var(--coral); background:rgba(255,77,109,.12); }
+  .v.hi { color:var(--gold); background:rgba(255,214,110,.12); }
+  .gt { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  .btn { position:relative; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; gap:8px; font:600 15px/1 Figtree, sans-serif; color:#fff; text-decoration:none; border:0; cursor:pointer;
+    padding:13px 20px; border-radius:var(--r-sm); background:var(--grad); background-size:160% 100%; box-shadow:0 8px 24px -8px rgba(91,124,255,.7), inset 0 1px 0 rgba(255,255,255,.25);
+    transition:transform .18s var(--ease), box-shadow .25s var(--ease), background-position .4s var(--ease), opacity .2s; }
+  .btn::after { content:""; position:absolute; top:0; bottom:0; width:40%; left:-60%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent); transform:skewX(-20deg); transition:left .6s var(--ease); }
+  .btn:hover { transform:translateY(-2px); background-position:100% 0; box-shadow:0 14px 34px -10px rgba(91,124,255,.9), inset 0 1px 0 rgba(255,255,255,.3); }
+  .btn:hover::after { left:120%; }
+  .btn:active { transform:translateY(0) scale(.97); }
+  .btn svg { width:18px; height:18px; transition:transform .25s var(--ease); }
+  .btn:hover svg { transform:translateX(3px); }
+  .btn.ghost { background:rgba(255,255,255,.04); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line2); }
+  .btn.ghost:hover { background:rgba(255,255,255,.08); box-shadow:inset 0 0 0 1px var(--blue), 0 10px 26px -12px rgba(91,124,255,.6); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; transform:none; box-shadow:none; }
+  .btn:disabled::after { display:none; }
+  .btn.lg { padding:17px 28px; font-size:17px; border-radius:var(--r-md); }
+  .ripple { position:absolute; border-radius:50%; background:rgba(255,255,255,.45); transform:scale(0); animation:ripple .6s var(--ease) forwards; pointer-events:none; }
+  @keyframes ripple { to { transform:scale(3); opacity:0; } }
+
+  nav { position:sticky; top:0; z-index:30; background:rgba(10,17,36,.72); backdrop-filter:blur(14px) saturate(1.3); border-bottom:1px solid rgba(46,63,114,.5); }
+  nav .wrap { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; height:68px; }
+  .brand { display:inline-flex; align-items:center; gap:11px; color:var(--ink); text-decoration:none; font:700 17px/1 "Bricolage Grotesque", sans-serif; letter-spacing:-.02em; justify-self:start; }
+  .brand img { width:34px; height:34px; border-radius:9px; transition:transform .4s var(--ease); }
+  .brand:hover img { transform:rotate(-8deg) scale(1.06); }
+  .links { display:flex; gap:6px; justify-self:center; }
+  .links a { color:var(--body); text-decoration:none; font-weight:500; font-size:15px; padding:8px 14px; border-radius:999px; transition:color .2s, background .2s; }
+  .links a:hover { color:var(--ink); background:rgba(255,255,255,.06); }
+  nav .btn { justify-self:end; padding:10px 16px; font-size:14px; }
+
+  .hero { padding:56px 0 30px; }
+  .hero > .wrap { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; }
+  .chip { display:inline-flex; align-items:center; gap:10px; padding:7px 14px 7px 12px; border-radius:999px; font-size:14px; font-weight:500; color:var(--ink); background:rgba(59,232,160,.08); border:1px solid rgba(59,232,160,.28); }
+  .pulse { position:relative; width:9px; height:9px; border-radius:50%; background:var(--mint); }
+  .pulse::after { content:""; position:absolute; inset:0; border-radius:50%; background:var(--mint); animation:pulse 1.8s ease-out infinite; }
+  @keyframes pulse { 0% { transform:scale(1); opacity:.8; } 100% { transform:scale(3.2); opacity:0; } }
+  h1 { font-size:clamp(2.6rem,5vw,4.4rem); line-height:1.03; font-weight:800; margin:22px 0 20px; }
+  h1 span { display:block; }
+  .lead { font-size:1.18rem; max-width:580px; margin:0 0 26px; }
+  .lead b { color:var(--ink); font-weight:600; }
+  .facts { display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:20px; font-size:14.5px; }
+  .facts span { display:inline-flex; align-items:center; gap:7px; }
+  .facts svg { width:18px; height:18px; color:var(--mint); }
+
+  .tool { background:linear-gradient(180deg,rgba(21,32,66,.92),rgba(16,26,53,.92)); border:1px solid var(--line); border-radius:var(--r-lg); padding:18px; box-shadow:0 30px 80px -30px rgba(0,0,0,.6); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .tabs { background:rgba(0,0,0,.25); padding:4px; border-radius:12px; display:inline-flex; }
+  .tabs button, .pills button { font:500 14px/1 Figtree, sans-serif; cursor:pointer; border:0; color:var(--body); background:transparent; transition:color .2s, background .25s var(--ease), box-shadow .25s, transform .15s; }
+  .tabs button { padding:10px 16px; border-radius:9px; }
+  .tabs button:hover { color:var(--ink); }
+  .tabs button.on { background:var(--panel2); color:var(--ink); box-shadow:0 2px 10px rgba(0,0,0,.35), inset 0 0 0 1px var(--line2); }
+  .pills { margin-top:14px; }
+  .label { font-size:13px; color:var(--muted); margin-right:4px; font-weight:500; }
+  .pills button { padding:8px 13px; border-radius:999px; box-shadow:inset 0 0 0 1px var(--line); }
+  .pills button:hover { color:var(--ink); box-shadow:inset 0 0 0 1px var(--line2); transform:translateY(-1px); }
+  .pills button.on { color:#fff; background:var(--grad); box-shadow:0 6px 18px -8px rgba(91,124,255,.9); }
+  .pills button:active, .tabs button:active { transform:scale(.95); }
+  @property --a { syntax:"<angle>"; inherits:false; initial-value:0deg; }
+  #drop { position:relative; margin-top:16px; border-radius:16px; padding:36px 20px; text-align:center; cursor:pointer; background:rgba(10,17,36,.55); transition:background .3s, transform .2s var(--ease); isolation:isolate; }
+  #drop::before { content:""; position:absolute; inset:0; border-radius:16px; z-index:-1; border:1.5px dashed var(--line2); }
+  #drop::after { content:""; position:absolute; inset:-1px; border-radius:17px; padding:2px; z-index:-1; opacity:0; transition:opacity .3s;
+    background:conic-gradient(from var(--a),var(--violet),var(--cyan),var(--mint),var(--violet)); -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; animation:spin 3s linear infinite; }
+  @keyframes spin { to { --a:360deg; } }
+  #drop:hover, #drop.over, #drop:focus-visible { background:rgba(91,124,255,.09); }
+  #drop:hover::after, #drop.over::after { opacity:1; }
+  #drop.over { transform:scale(1.015); }
+  .up { width:58px; height:58px; margin:0 auto 12px; border-radius:16px; display:grid; place-items:center; background:var(--grad); box-shadow:0 12px 30px -10px rgba(91,124,255,.9); transition:transform .35s var(--ease); }
+  .up svg { width:26px; height:26px; color:#fff; }
+  #drop:hover .up { transform:translateY(-4px) rotate(-4deg); }
+  #drop .big { display:block; font:700 1.2rem/1.3 "Bricolage Grotesque", sans-serif; color:var(--ink); margin-bottom:4px; }
+  #drop small { color:var(--muted); font-size:14px; }
+  .shop { margin-top:16px; display:flex; gap:10px; }
+  .shop input { flex:1; min-width:0; font:inherit; padding:13px 15px; border:1px solid var(--line2); border-radius:var(--r-sm); background:rgba(10,17,36,.6); color:var(--ink); transition:border-color .2s, box-shadow .2s; }
+  .shop input:focus { outline:0; border-color:var(--blue); box-shadow:0 0 0 4px rgba(91,124,255,.2); }
+  .note { font-size:14px; color:var(--muted); margin-top:10px; }
+  #status { color:var(--cyan); font-size:14.5px; margin-top:12px; min-height:1.3em; font-weight:500; }
+
+  .demo { position:relative; }
+  .demo::before { content:""; position:absolute; inset:8% -6% -6% 8%; background:var(--grad); filter:blur(70px); opacity:.35; z-index:-1; border-radius:40px; }
+  .frame { position:relative; aspect-ratio:1; border-radius:var(--r-lg); overflow:hidden; background:#1a2546; box-shadow:0 40px 100px -40px rgba(0,0,0,.8), inset 0 0 0 1px var(--line2); }
+  .frame img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; }
+  .frame img.on { opacity:1; z-index:1; }
+  .frame img.in { opacity:1; z-index:2; animation:wipe 1s var(--ease) forwards; }
+  @keyframes wipe { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+  .scan { position:absolute; top:0; bottom:0; width:3px; left:0; z-index:3; opacity:0; background:linear-gradient(180deg,transparent,var(--cyan),transparent); box-shadow:0 0 24px 6px rgba(47,209,240,.6); }
+  .scan.go { animation:scan 1s var(--ease) forwards; }
+  @keyframes scan { 0% { left:0; opacity:1; } 90% { opacity:1; } 100% { left:100%; opacity:0; } }
+  .crop { position:absolute; width:26px; height:26px; z-index:4; border:0 solid rgba(255,255,255,.75); }
+  .crop.tl { top:14px; left:14px; border-top-width:2px; border-left-width:2px; }
+  .crop.tr { top:14px; right:14px; border-top-width:2px; border-right-width:2px; }
+  .crop.bl { bottom:14px; left:14px; border-bottom-width:2px; border-left-width:2px; }
+  .crop.br { bottom:14px; right:14px; border-bottom-width:2px; border-right-width:2px; }
+  .readout { position:absolute; z-index:5; left:18px; right:18px; bottom:18px; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .meter { background:rgba(10,17,36,.82); backdrop-filter:blur(10px); border:1px solid var(--line2); border-radius:12px; padding:10px 12px; transition:border-color .4s; }
+  .meter small { display:block; font-size:12px; color:var(--muted); }
+  .meter b { font:800 1.35rem/1.15 "Bricolage Grotesque", sans-serif; font-variant-numeric:tabular-nums; transition:color .4s; }
+  .meter.bad b { color:var(--coral); } .meter.bad { border-color:rgba(255,77,109,.5); }
+  .meter.ok b { color:var(--mint); } .meter.ok { border-color:rgba(59,232,160,.5); }
+  .verdict { position:absolute; z-index:5; top:18px; left:50%; transform:translateX(-50%); padding:7px 14px; border-radius:999px; font-weight:700; font-size:14px; color:#fff; white-space:nowrap; transition:background .4s; box-shadow:0 8px 20px -8px rgba(0,0,0,.6); }
+  .verdict.bad { background:var(--coral); } .verdict.ok { background:#15b47a; }
+  .dtabs { display:flex; gap:6px; margin-top:14px; background:rgba(0,0,0,.25); border:1px solid var(--line); padding:5px; border-radius:14px; }
+  .dtabs button { position:relative; flex:1; overflow:hidden; font:600 14px/1 Figtree, sans-serif; color:var(--body); background:transparent; border:0; padding:12px 8px; border-radius:10px; cursor:pointer; transition:color .2s, background .25s, transform .15s; }
+  .dtabs button:hover { color:var(--ink); background:rgba(255,255,255,.05); }
+  .dtabs button:active { transform:scale(.97); }
+  .dtabs button.on { color:var(--ink); background:var(--panel2); }
+  .dtabs button i { position:absolute; left:0; bottom:0; height:2px; width:0; background:var(--grad); }
+  .dtabs button.on i { animation:prog 3.6s linear forwards; }
+  .demo.paused .dtabs button.on i { animation:none; width:100%; }
+  @keyframes prog { to { width:100%; } }
+  .cap { font-size:14px; color:var(--muted); margin:12px 4px 0; }
+
+  .marquee { margin-top:46px; padding:20px 0; border-block:1px solid rgba(46,63,114,.5); overflow:hidden; -webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); }
+  .track { display:flex; gap:56px; width:max-content; animation:slide 32s linear infinite; }
+  .marquee:hover .track { animation-play-state:paused; }
+  .track span { display:inline-flex; align-items:center; gap:10px; font:700 1.25rem/1 "Bricolage Grotesque", sans-serif; color:var(--ink); opacity:.85; white-space:nowrap; }
+  .track i { width:10px; height:10px; border-radius:3px; transform:rotate(45deg); }
+  @keyframes slide { to { transform:translateX(calc(-50% - 28px)); } }
+
+  #sumPanel { margin:34px 0 18px; background:var(--panel); border:1px solid var(--line); border-radius:var(--r-lg); padding:18px 22px; scroll-margin-top:90px; }
+  #summary { display:flex; gap:28px; align-items:center; flex-wrap:wrap; }
+  .stat b { display:block; font:800 1.9rem/1 "Bricolage Grotesque", sans-serif; color:var(--ink); }
+  .stat span { color:var(--muted); font-size:14px; }
+  .stat.bad b { color:var(--coral); } .stat.ok b { color:var(--mint); }
   #summary .spacer { flex:1; }
-  #results { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; margin-bottom:30px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  #results { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:18px; margin-bottom:30px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden; display:flex; flex-direction:column; animation:pop .45s var(--ease) both; transition:transform .25s var(--ease), border-color .25s, box-shadow .25s; }
+  .card:hover { transform:translateY(-4px); border-color:var(--line2); box-shadow:0 24px 50px -24px rgba(0,0,0,.7); }
+  @keyframes pop { from { opacity:0; transform:translateY(14px) scale(.98); } }
   .view { position:relative; aspect-ratio:1; background:repeating-conic-gradient(#e9ecf2 0 25%,#fff 0 50%) 0 0/18px 18px; }
-  .view img { width:100%; height:100%; object-fit:contain; display:block; }
-  .badge { position:absolute; top:10px; left:10px; padding:4px 10px; border-radius:999px; font-size:.8rem; font-weight:600; color:#fff; }
-  .badge.ok { background:var(--ok); } .badge.bad { background:var(--bad); } .badge.fixed { background:var(--accent); }
+  .view img { width:100%; height:100%; object-fit:contain; display:block; animation:fade .35s ease both; }
+  @keyframes fade { from { opacity:0; } }
+  .badge { position:absolute; top:12px; left:12px; padding:5px 11px; border-radius:999px; font-size:13px; font-weight:700; color:#fff; }
+  .badge.ok { background:#15b47a; } .badge.bad { background:var(--coral); } .badge.fixed { background:var(--blue); }
   .vt { display:flex; border-bottom:1px solid var(--line); }
-  .vt button { flex:1; font:inherit; font-size:.85rem; padding:9px; border:0; background:transparent; color:var(--muted); cursor:pointer; }
-  .vt button.on { color:var(--ink); box-shadow:inset 0 -2px 0 var(--accent); font-weight:600; }
-  .vt button:disabled { opacity:.35; cursor:default; }
-  .body { padding:14px; flex:1; display:flex; flex-direction:column; }
-  .body h3 { margin:0 0 8px; font-size:.95rem; word-break:break-word; }
-  ul { margin:0 0 12px; padding:0; list-style:none; font-size:.9rem; }
-  li { margin:5px 0; padding-left:20px; position:relative; }
-  li::before { position:absolute; left:0; font-weight:700; }
-  li.pass::before { content:"✓"; color:var(--ok); } li.fail::before { content:"✕"; color:var(--bad); }
-  li.warn::before { content:"!"; color:var(--warn); } li.info { color:var(--muted); font-size:.82rem; padding-left:0; }
-  .fix { display:block; color:var(--muted); font-size:.82rem; }
+  .vt button { flex:1; font:600 14px/1 Figtree, sans-serif; padding:12px; border:0; background:transparent; color:var(--muted); cursor:pointer; transition:color .2s, box-shadow .25s, background .2s; }
+  .vt button:hover:not(:disabled) { color:var(--ink); background:rgba(255,255,255,.03); }
+  .vt button.on { color:var(--ink); box-shadow:inset 0 -2px 0 var(--cyan); }
+  .vt button:disabled { opacity:.35; cursor:not-allowed; }
+  .body { padding:16px; flex:1; display:flex; flex-direction:column; }
+  .body h3 { margin:0 0 10px; font-size:1rem; word-break:break-word; }
+  ul { margin:0 0 14px; padding:0; list-style:none; font-size:15px; }
+  li { margin:6px 0; padding-left:26px; position:relative; }
+  li::before { position:absolute; left:0; top:2px; width:18px; height:18px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:800; }
+  li.pass::before { content:"✓"; color:var(--mint); background:rgba(59,232,160,.14); }
+  li.fail::before { content:"✕"; color:var(--coral); background:rgba(255,77,109,.14); }
+  li.warn::before { content:"!"; color:var(--gold); background:rgba(255,214,110,.14); }
+  li.info { color:var(--muted); font-size:13.5px; padding-left:0; }
+  .fix { display:block; color:var(--muted); font-size:13.5px; }
   .actions { margin-top:auto; display:flex; gap:8px; }
-  /* sections */
-  section { padding:70px 0 10px; }
-  .eyebrow { color:#b9a8ff; font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em; text-align:center; }
-  h2 { font-size:clamp(1.6rem,3.4vw,2.4rem); letter-spacing:-.03em; line-height:1.15; text-align:center; margin:8px auto 10px; max-width:720px; }
-  .sub { color:var(--muted); text-align:center; max-width:620px; margin:0 auto 34px; }
-  .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
-  .box { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; }
-  .box h3 { margin:10px 0 6px; font-size:1.05rem; }
-  .box p { margin:0; color:var(--muted); font-size:.92rem; }
-  .num { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-weight:700; background:linear-gradient(135deg,var(--accent),var(--accent2)); }
-  .ico { font-size:1.6rem; }
-  .rule h3 { display:flex; justify-content:space-between; align-items:baseline; margin-top:0; }
-  .rule h3 a { font-size:.8rem; font-weight:500; text-decoration:none; }
-  .rule ul { margin:8px 0 0; font-size:.88rem; color:var(--muted); }
-  .rule li { padding-left:16px; } .rule li::before { content:"•"; color:#b9a8ff; }
-  details { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin:10px auto; max-width:780px; }
-  summary { cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; gap:12px; }
-  summary::after { content:"+"; color:var(--muted); font-size:1.2rem; line-height:1; } details[open] summary::after { content:"−"; }
-  details p { color:var(--muted); margin:10px 0 0; }
-  .cta-band { margin:70px auto 0; text-align:center; padding:54px 20px; border-radius:22px; border:1px solid var(--line); background:radial-gradient(circle at 30% 0,rgba(124,92,255,.35),transparent 60%), radial-gradient(circle at 80% 100%,rgba(255,92,168,.25),transparent 60%), var(--panel); }
-  .cta-band h2 { margin-top:0; }
-  footer { color:var(--muted); font-size:.85rem; padding:50px 0 40px; margin-top:70px; border-top:1px solid var(--line); }
-  footer .cols { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:24px; }
-  @media (max-width:760px) { footer .cols { grid-template-columns:1fr 1fr; } }
-  footer h4 { color:var(--ink); margin:0 0 10px; font-size:.9rem; }
-  footer a { color:var(--muted); text-decoration:none; display:block; margin:5px 0; } footer a:hover { color:var(--ink); }
-  footer .fine { margin-top:30px; font-size:.78rem; }
+  .actions .btn { padding:11px 16px; font-size:14px; }
+
+  section { padding-top:100px; scroll-margin-top:40px; }
+  .head { max-width:720px; margin:0 auto 46px; text-align:center; }
+  h2 { font-size:clamp(2rem,3.6vw,3rem); line-height:1.08; font-weight:800; margin:0 0 14px; }
+  .head p { font-size:1.12rem; margin:0; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; position:relative; }
+  .steps::before { content:""; position:absolute; top:34px; left:17%; right:17%; height:2px; background:linear-gradient(90deg,var(--violet),var(--coral),var(--mint)); opacity:.4; }
+  .step { position:relative; text-align:center; padding:0 12px; }
+  .step .n { position:relative; width:68px; height:68px; margin:0 auto 18px; border-radius:20px; display:grid; place-items:center; background:var(--panel2); border:1px solid var(--line2); box-shadow:0 14px 34px -16px currentColor; transition:transform .3s var(--ease); }
+  .step .n::after { content:attr(data-n); position:absolute; top:-8px; right:-8px; width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--night); font:800 12px/24px Figtree, sans-serif; }
+  .step:hover .n { transform:translateY(-4px) rotate(-3deg); }
+  .step .n svg { width:30px; height:30px; }
+  .step h3 { margin:0 0 8px; font-size:1.3rem; }
+  .step p { margin:0 auto; max-width:330px; }
+
+  .bento { display:grid; grid-template-columns:repeat(6,1fr); gap:18px; }
+  .tile { position:relative; overflow:hidden; background:var(--panel); border:1px solid var(--line); border-radius:var(--r-lg); padding:28px; transition:border-color .3s, transform .3s var(--ease); }
+  .tile::before { content:""; position:absolute; inset:0; opacity:0; transition:opacity .3s; pointer-events:none; background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(91,124,255,.16),transparent 60%); }
+  .tile:hover { border-color:var(--line2); transform:translateY(-3px); }
+  .tile:hover::before { opacity:1; }
+  .t-a { grid-column:span 4; } .t-b, .t-c, .t-d, .t-e { grid-column:span 2; }
+  .ic { width:52px; height:52px; border-radius:15px; display:grid; place-items:center; margin-bottom:18px; box-shadow:0 12px 26px -12px currentColor, inset 0 1px 0 rgba(255,255,255,.3); transition:transform .35s var(--ease); }
+  .tile:hover .ic { transform:scale(1.08) rotate(-5deg); }
+  .ic svg { width:25px; height:25px; color:#fff; }
+  .ic.g1 { background:linear-gradient(135deg,#8B6CFF,#5B7CFF); color:#6c5cff; }
+  .ic.g2 { background:linear-gradient(135deg,#FF7A8A,#FF4D6D); color:#ff4d6d; }
+  .ic.g3 { background:linear-gradient(135deg,#2FD1F0,#3B82F6); color:#2fd1f0; }
+  .ic.g4 { background:linear-gradient(135deg,#3BE8A0,#12B886); color:#3be8a0; }
+  .ic.g5 { background:linear-gradient(135deg,#FFD66E,#F59E0B); color:#f5a623; }
+  .tile h3 { margin:0 0 8px; font-size:1.3rem; }
+  .tile p { margin:0; }
+  .swatches { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-top:24px; }
+  .sw { border-radius:12px; aspect-ratio:1.2; display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px; font:700 14px/1 "Bricolage Grotesque", sans-serif; color:#556; position:relative; transition:transform .25s var(--ease); }
+  .sw:hover { transform:translateY(-4px); }
+  .sw::after { content:"✕"; position:absolute; top:6px; right:8px; font-size:11px; color:var(--coral); font-weight:800; }
+  .sw.ok { box-shadow:0 0 0 3px var(--mint), 0 10px 30px -8px rgba(59,232,160,.7); }
+  .sw.ok::after { content:"✓"; color:#12b886; }
+  .ticker { margin-top:20px; padding:14px; border-radius:12px; background:rgba(0,0,0,.25); border:1px solid var(--line); font-size:14px; }
+  .ticker b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .bar { height:6px; border-radius:6px; background:rgba(255,255,255,.08); overflow:hidden; margin-top:10px; }
+  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--cyan),var(--mint)); border-radius:6px; transition:width .25s linear; }
+
+  .rules { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .rule { background:var(--panel); border:1px solid var(--line); border-radius:var(--r-lg); padding:24px; transition:border-color .3s, transform .3s var(--ease), box-shadow .3s; text-decoration:none; color:inherit; display:block; }
+  .rule:hover { border-color:var(--blue); transform:translateY(-3px); box-shadow:0 20px 40px -24px rgba(91,124,255,.6); }
+  .rule h3 { display:flex; align-items:center; gap:10px; margin:0 0 14px; font-size:1.25rem; }
+  .rule h3 i { width:12px; height:12px; border-radius:4px; transform:rotate(45deg); }
+  .rule h3 em { margin-left:auto; font:600 13px/1 Figtree, sans-serif; font-style:normal; color:var(--cyan); opacity:.55; transition:opacity .25s, transform .25s var(--ease); }
+  .rule:hover h3 em { opacity:1; transform:translateX(3px); }
+  .rule ul { margin:0; }
+  .rule li { padding-left:20px; margin:8px 0; }
+  .rule li::before { content:""; width:7px; height:7px; top:10px; left:3px; border-radius:2px; background:var(--blue); }
+
+  .faq { max-width:860px; margin:0 auto; }
+  details { background:var(--panel); border:1px solid var(--line); border-radius:var(--r-md); margin:12px 0; transition:border-color .25s, background .25s; }
+  details:hover { border-color:var(--line2); }
+  details[open] { border-color:var(--blue); background:var(--panel2); }
+  summary { cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:16px; padding:20px 22px; font:700 1.1rem/1.3 "Bricolage Grotesque", sans-serif; color:var(--ink); }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:""; flex:none; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B6C0DE' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center/14px no-repeat; transition:transform .3s var(--ease), background-color .3s; }
+  details[open] summary::after { transform:rotate(45deg); background-color:rgba(91,124,255,.3); }
+  details p { margin:0; padding:0 22px 20px; animation:drop .35s var(--ease); }
+  @keyframes drop { from { opacity:0; transform:translateY(-6px); } }
+
+  .cta { position:relative; overflow:hidden; margin-top:110px; text-align:center; padding:72px 24px; border-radius:30px; border:1px solid var(--line2);
+    background:radial-gradient(600px 300px at 20% 0%,rgba(139,108,255,.4),transparent 60%), radial-gradient(600px 300px at 85% 100%,rgba(47,209,240,.3),transparent 60%), var(--panel); }
+  .cta p { font-size:1.12rem; margin:0 0 28px; }
+
+  footer { margin-top:96px; border-top:1px solid var(--line); padding:56px 0 40px; font-size:15px; }
+  .cols { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:32px; }
+  footer h4 { color:var(--ink); margin:0 0 14px; font:700 15px/1 "Bricolage Grotesque", sans-serif; }
+  footer a { color:var(--body); text-decoration:none; display:block; margin:8px 0; transition:color .2s, transform .2s var(--ease); }
+  footer a:hover { color:var(--ink); transform:translateX(3px); }
+  footer .brand { margin-bottom:14px; }
+  footer p { margin:0; max-width:340px; }
+  .fine { margin-top:40px; padding-top:20px; border-top:1px solid rgba(46,63,114,.5); font-size:13px; color:var(--muted); }
+  .fine a { display:inline; color:var(--muted); text-decoration:underline; margin:0; }
+  .fine a:hover { transform:none; }
+
+  .rv { opacity:0; transform:translateY(22px); transition:opacity .7s var(--ease), transform .7s var(--ease); transition-delay:calc(var(--i,0) * 80ms); }
+  .rv.in { opacity:1; transform:none; }
+  .tile.rv.in:hover, .rule.rv.in:hover { transform:translateY(-3px); transition-delay:0s; }
+
+  /* big screens: scale the whole page so it fills the width instead of floating in the middle */
+  @media (min-width:1800px) { body { zoom:1.2; } }
+  @media (min-width:2200px) { body { zoom:1.4; } }
+  @media (min-width:2900px) { body { zoom:1.7; } }
+  @media (max-width:1020px) {
+    .hero > .wrap { grid-template-columns:1fr; gap:40px; }
+    .bento { grid-template-columns:1fr 1fr; } .t-a { grid-column:span 2; } .t-b,.t-c,.t-d,.t-e { grid-column:span 1; }
+    .rules { grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:720px) {
+    .wrap { padding:0 18px; }
+    .links { display:none; } nav .wrap { grid-template-columns:1fr auto; }
+    .steps, .rules, .bento { grid-template-columns:1fr; } .t-a,.t-b,.t-c,.t-d,.t-e { grid-column:span 1; }
+    .steps::before { display:none; }
+    .cols { grid-template-columns:1fr 1fr; }
+    .readout { left:10px; right:10px; bottom:10px; } .meter { padding:8px; } .meter b { font-size:1.05rem; }
+    .swatches { grid-template-columns:repeat(3,1fr); }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+    .rv { opacity:1; transform:none; }
+  }
 </style>
 <link rel="icon" href="favicon.png">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" opacity=".35"/><path d="M8 12.5l2.7 2.7L16.2 9.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/><path d="M5.5 12c1.6-3 3.8-4.5 6.5-4.5s4.9 1.5 6.5 4.5c-1.6 3-3.8 4.5-6.5 4.5S7.1 15 5.5 12z"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M18.5 3.5l-1 1M18.5 8.5l-1-1"/><path d="M4 21l9.5-9.5M12 10l2 2"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11.5V20h14v-8.5"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.5a2 2 0 0 1 4 0V11"/></symbol>
+  <symbol id="i-zip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M12 3v2M12 7v2M12 11v2"/><rect x="10" y="14" width="4" height="4" rx="1"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></symbol>
+</svg>
+
 <nav><div class="wrap">
-  <a class="brand" href="./"><img src="favicon.png" alt="">Product Image Checker</a>
-  <div class="links"><a href="#how">How it works</a><a href="#rules">Rules</a><a href="#faq">FAQ</a><a class="btn cta" href="#tool" style="padding:7px 14px">Check photos</a></div>
+  <a class="brand" href="./"><img src="logo.svg" alt="">Product Image Checker</a>
+  <div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#rules">Rules</a><a href="#faq">FAQ</a></div>
+  <a class="btn" href="#tool">Check photos <svg><use href="#i-arrow"/></svg></a>
 </div></nav>
 
 <header class="hero"><div class="wrap">
-  <span class="chip"><b>●</b> Free · No sign-up · Amazon, Walmart, TikTok Shop, Temu, eBay, Etsy</span>
-  <h1>Product photos that pass, <span class="grad">on every marketplace.</span></h1>
-  <p class="lead">Drop your photos and see in seconds what breaks the main image rules: off-white background, too small, wrong fill. Then fix it in one click.</p>
-  <div class="trust"><span>Pixel-exact white 255 check</span><span>Batch + whole Shopify store</span><span>Photos never leave your browser</span></div>
+  <div>
+    <span class="chip"><span class="pulse"></span>Free, no sign-up, works in your browser</span>
+    <h1><span>Your photo looks white.</span><span class="gt">Amazon disagrees.</span></h1>
+    <p class="lead">Marketplaces want a background of exactly <span class="v ok">255</span> white. Most studio shots come out at <span class="v bad">236–254</span>, which your eye can't see. <b>Drop a photo to see every failing pixel, then fix it in one click.</b></p>
 
-  <div class="stage" id="tool">
-    <div class="panel">
-      <div class="row tabs"><button data-tab="upload" class="on">Upload photos</button><button data-tab="shop">Scan a Shopify store</button></div>
-      <div class="row pills"><span class="label">Rules</span>
+    <div class="tool" id="tool">
+      <div class="tabs"><button data-tab="upload" class="on">Upload photos</button><button data-tab="shop">Scan a Shopify store</button></div>
+      <div class="row pills"><span class="label">Check against</span>
         <button data-rule="amazon" class="on">Amazon</button><button data-rule="tiktok">TikTok Shop</button><button data-rule="temu">Temu</button><button data-rule="walmart">Walmart</button><button data-rule="ebay">eBay</button><button data-rule="etsy">Etsy</button></div>
       <div id="tab-upload">
-        <div id="drop"><span class="icon">⬆</span><span class="big">Drop product photos here</span>or click to choose · JPG, PNG · as many as you like<input id="file" type="file" accept="image/*" multiple hidden></div>
+        <div id="drop" role="button" tabindex="0" aria-label="Choose product photos"><div class="up"><svg><use href="#i-upload"/></svg></div><span class="big">Drop product photos here</span><small>or click to choose. JPG or PNG, as many as you like.</small><input id="file" type="file" accept="image/*" multiple hidden></div>
       </div>
       <div id="tab-shop" class="hidden">
-        <div class="shop"><input id="store" placeholder="yourstore.com or yourstore.myshopify.com"><button class="btn" id="scan">Scan store</button></div>
-        <div class="note" style="margin-top:8px">Checks the main image of up to 200 products, using the store's public product list.</div>
+        <div class="shop"><input id="store" placeholder="yourstore.com or yourstore.myshopify.com" aria-label="Shopify store address"><button class="btn" id="scan">Scan store</button></div>
+        <div class="note">Checks the main image of up to 200 products, using the store's public product list.</div>
       </div>
-      <div id="status"></div>
+      <div id="status" aria-live="polite"></div>
     </div>
-
-    <div class="demo">
-      <div class="ba" id="ba">
-        <svg viewBox="0 0 400 400" aria-label="Before: product on an off-white background">
-          <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#2c5d8f"/><stop offset=".5" stop-color="#4f8fd0"/><stop offset="1" stop-color="#244c75"/></linearGradient></defs>
-          <rect width="400" height="400" fill="#efebe4"/>
-          <ellipse cx="205" cy="318" rx="70" ry="10" fill="#d9d3c9"/>
-          <g transform="translate(150 110) scale(.55)"><rect x="70" y="0" width="60" height="50" rx="8" fill="#222"/><rect x="20" y="45" width="160" height="330" rx="40" fill="url(#g1)"/><rect x="45" y="150" width="110" height="120" rx="10" fill="#fff" opacity=".9"/><rect x="62" y="180" width="76" height="10" rx="5" fill="#2c5d8f"/><rect x="62" y="200" width="56" height="8" rx="4" fill="#9bb7d4"/></g>
-        </svg>
-        <svg class="after" viewBox="0 0 400 400" aria-label="After: product on pure white, filling the frame">
-          <rect width="400" height="400" fill="#fff"/>
-          <g transform="translate(115 30) scale(.9)"><rect x="70" y="0" width="60" height="50" rx="8" fill="#222"/><rect x="20" y="45" width="160" height="330" rx="40" fill="url(#g1)"/><rect x="45" y="150" width="110" height="120" rx="10" fill="#fff" opacity=".9"/><rect x="62" y="180" width="76" height="10" rx="5" fill="#2c5d8f"/><rect x="62" y="200" width="56" height="8" rx="4" fill="#9bb7d4"/></g>
-        </svg>
-        <span class="line"></span>
-        <span class="tag l">✕ Background 239 · 55% fill</span><span class="tag r">✓ White 255 · 88% fill</span>
-        <input type="range" min="0" max="100" value="50" aria-label="Drag to compare before and after">
-      </div>
-      <p>Drag to compare. A background that looks white but is 239 gets a listing suppressed on Amazon. The fix makes it exactly 255 and fills the frame.</p>
+    <div class="facts">
+      <span><svg><use href="#i-check"/></svg>Pixel-exact 255 check</span>
+      <span><svg><use href="#i-check"/></svg>Batch and whole-store scan</span>
+      <span><svg><use href="#i-check"/></svg>Photos never leave your device</span>
     </div>
   </div>
-</div></header>
+
+  <div class="demo" id="demo">
+    <div class="frame">
+      <img src="demo/before.jpg" alt="Sweater photo on an off-white background, small in the frame" class="on">
+      <img src="demo/problems.jpg" alt="The same photo with every off-white background pixel painted red">
+      <img src="demo/after.jpg" alt="Fixed: sweater on pure white, filling a square frame">
+      <span class="scan"></span>
+      <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+      <span class="verdict bad" id="verdict">Looks fine. Fails 2 rules.</span>
+      <div class="readout">
+        <div class="meter bad" id="mBg"><small>Background</small><b>236</b></div>
+        <div class="meter bad" id="mFill"><small>Product fill</small><b>51%</b></div>
+        <div class="meter bad" id="mShape"><small>Shape</small><b>4:3</b></div>
+      </div>
+    </div>
+    <div class="dtabs" role="tablist" aria-label="Demo steps">
+      <button class="on" role="tab">Original<i></i></button>
+      <button role="tab">Problems<i></i></button>
+      <button role="tab">Fixed<i></i></button>
+    </div>
+    <p class="cap">Real output from this tool. Red marks every pixel that isn't pure white.</p>
+  </div>
+</div>
+
+<div class="marquee" aria-label="Marketplaces supported"><div class="track">
+  <span><i style="background:#FF9900"></i>Amazon</span><span><i style="background:#0071DC"></i>Walmart</span><span><i style="background:#FE2C55"></i>TikTok Shop</span><span><i style="background:#FB7701"></i>Temu</span><span><i style="background:#E53238"></i>eBay</span><span><i style="background:#F1641E"></i>Etsy</span><span><i style="background:#95BF47"></i>Shopify stores</span>
+  <span aria-hidden="true"><i style="background:#FF9900"></i>Amazon</span><span aria-hidden="true"><i style="background:#0071DC"></i>Walmart</span><span aria-hidden="true"><i style="background:#FE2C55"></i>TikTok Shop</span><span aria-hidden="true"><i style="background:#FB7701"></i>Temu</span><span aria-hidden="true"><i style="background:#E53238"></i>eBay</span><span aria-hidden="true"><i style="background:#F1641E"></i>Etsy</span><span aria-hidden="true"><i style="background:#95BF47"></i>Shopify stores</span>
+</div></div>
+</header>
 
 <main class="wrap">
-  <div class="panel hidden" id="sumPanel"><div id="summary">
+  <div class="hidden" id="sumPanel"><div id="summary">
     <div class="stat"><b id="sTotal">0</b><span>images</span></div>
     <div class="stat ok"><b id="sOk">0</b><span>pass</span></div>
     <div class="stat bad"><b id="sBad">0</b><span>need fixing</span></div>
     <div class="spacer"></div>
     <button class="btn ghost" id="fixAll">Fix all I can</button>
-    <button class="btn" id="zip" disabled>Download fixed (ZIP)</button>
+    <button class="btn" id="zip" disabled><svg><use href="#i-download"/></svg>Download fixed (ZIP)</button>
     <button class="btn ghost" id="clear">Clear</button>
   </div></div>
 
   <div id="results"></div>
 
-  <div class="strip"><small>Rules checked for</small><span>Amazon</span><span>Walmart</span><span>TikTok Shop</span><span>Temu</span><span>eBay</span><span>Etsy</span></div>
-
   <section id="how">
-    <div class="eyebrow">How it works</div>
-    <h2>From rejected to ready in three steps</h2>
-    <p class="sub">No account, no upload to a server. Everything runs in your browser tab.</p>
-    <div class="grid3">
-      <div class="box"><div class="num">1</div><h3>Drop your photos</h3><p>Add one photo or a whole folder. Or paste your Shopify store address to pull every main image at once.</p></div>
-      <div class="box"><div class="num">2</div><h3>See what's wrong</h3><p>Each photo is checked against the marketplace's own rules. The Problems view paints off-white pixels red so you see exactly where.</p></div>
-      <div class="box"><div class="num">3</div><h3>Fix and download</h3><p>One click makes the background pure white, squares the canvas and sizes the product right. Download one, or all as a ZIP.</p></div>
+    <div class="head rv"><h2>Rejected to ready in <span class="gt">three steps</span></h2><p>No account and no upload. Everything runs inside your browser tab.</p></div>
+    <div class="steps">
+      <div class="step rv" style="--i:0"><div class="n" data-n="1" style="color:var(--violet)"><svg><use href="#i-image"/></svg></div><h3>Drop your photos</h3><p>Add one photo or a whole folder, or paste your <b style="color:var(--ink)">Shopify store</b> address to pull every main image.</p></div>
+      <div class="step rv" style="--i:1"><div class="n" data-n="2" style="color:var(--coral)"><svg><use href="#i-scan"/></svg></div><h3>See what fails</h3><p>Each photo is checked against the marketplace's own rules. Off-white pixels light up <span class="v bad">red</span>.</p></div>
+      <div class="step rv" style="--i:2"><div class="n" data-n="3" style="color:var(--mint)"><svg><use href="#i-download"/></svg></div><h3>Fix and download</h3><p>One click sets the background to <span class="v ok">255</span>, squares the canvas and sizes the product. Download one or all.</p></div>
     </div>
   </section>
 
-  <section>
-    <div class="eyebrow">Why sellers use it</div>
-    <h2>Catches what your eyes can't</h2>
-    <p class="sub">A background of 250 looks white on screen. Amazon's checker disagrees.</p>
-    <div class="grid3">
-      <div class="box"><div class="ico">🎯</div><h3>Pixel-exact checks</h3><p>Reads every pixel: true white 255, product fill, size, aspect ratio, file size and type.</p></div>
-      <div class="box"><div class="ico">⚡</div><h3>One-click fix</h3><p>Whitens the background, recentres and scales the product, then re-checks the result before you download.</p></div>
-      <div class="box"><div class="ico">🏬</div><h3>Whole-store scan</h3><p>Paste a Shopify store and check up to 200 product images in one go. Find the bad ones before a marketplace does.</p></div>
-      <div class="box"><div class="ico">🔒</div><h3>Private by design</h3><p>Your photos are never uploaded. The checks run on your own computer, so nothing is stored anywhere.</p></div>
+  <section id="features">
+    <div class="head rv"><h2>Catches what <span class="gt">your eyes can't</span></h2><p>A background of 250 looks white on any screen. Amazon's checker still rejects it.</p></div>
+    <div class="bento">
+      <div class="tile t-a rv" style="--i:0">
+        <div class="ic g1"><svg><use href="#i-scan"/></svg></div>
+        <h3>Pixel-exact background check</h3>
+        <p>Every edge pixel is read. Only <span class="v ok">255, 255, 255</span> passes. Five of these six swatches would get a listing flagged.</p>
+        <div class="swatches">
+          <div class="sw" style="background:rgb(236,236,236)">236</div><div class="sw" style="background:rgb(242,242,242)">242</div><div class="sw" style="background:rgb(247,247,247)">247</div><div class="sw" style="background:rgb(250,250,250)">250</div><div class="sw" style="background:rgb(253,253,253)">253</div><div class="sw ok" style="background:#fff">255</div>
+        </div>
+      </div>
+      <div class="tile t-b rv" style="--i:1"><div class="ic g2"><svg><use href="#i-wand"/></svg></div><h3>One-click fix</h3><p>Whitens the background, recentres and scales the product to <span class="v hi">85%+</span> fill, then re-checks the result.</p></div>
+      <div class="tile t-c rv" style="--i:2"><div class="ic g3"><svg><use href="#i-store"/></svg></div><h3>Whole-store scan</h3><p>Paste a Shopify store and check up to <span class="v hi">200</span> main images at once.</p>
+        <div class="ticker">Checking product <b id="tick">1</b> of 200<div class="bar"><i id="tickBar"></i></div></div></div>
+      <div class="tile t-d rv" style="--i:3"><div class="ic g4"><svg><use href="#i-shield"/></svg></div><h3>Private by design</h3><p>Photos are never uploaded. The checks run on your own computer, so nothing is stored anywhere.</p></div>
+      <div class="tile t-e rv" style="--i:4"><div class="ic g5"><svg><use href="#i-zip"/></svg></div><h3>Batch download</h3><p>Fix a whole folder at once and download every corrected photo in one ZIP file.</p></div>
     </div>
   </section>
 
   <section id="rules">
-    <div class="eyebrow">The rules</div>
-    <h2>Main image rules, side by side</h2>
-    <p class="sub">Taken from each marketplace's seller documentation (checked December 2026).</p>
-    <div class="grid3">
-      <div class="box rule"><h3>Amazon <a href="amazon-main-image-requirements.html">Full guide →</a></h3><ul><li>Pure white background (RGB 255)</li><li>Product fills 85% of the frame</li><li>1000px+ for zoom, 1600px recommended</li></ul></div>
-      <div class="box rule"><h3>Walmart <a href="walmart-image-requirements.html">Full guide →</a></h3><ul><li>Pure white background</li><li>Square (1:1), at least 1500×1500</li><li>Under 5 MB</li></ul></div>
-      <div class="box rule"><h3>TikTok Shop <a href="tiktok-shop-image-requirements.html">Full guide →</a></h3><ul><li>Solid, clean background</li><li>Product fills about 60%</li><li>600×600+, ratio 3:4 to 4:3, under 10 MB</li></ul></div>
-      <div class="box rule"><h3>Temu <a href="temu-product-image-requirements.html">Full guide →</a></h3><ul><li>Square (1:1)</li><li>At least 800×800</li><li>Under 3 MB</li></ul></div>
-      <div class="box rule"><h3>eBay <a href="ebay-photo-requirements.html">Full guide →</a></h3><ul><li>Longest side at least 500px</li><li>1600px recommended for zoom</li><li>Under 12 MB</li></ul></div>
-      <div class="box rule"><h3>Etsy <a href="etsy-photo-requirements.html">Full guide →</a></h3><ul><li>At least 635px wide</li><li>2000px recommended</li><li>Clean, well-lit main photo</li></ul></div>
+    <div class="head rv"><h2>Main image rules, <span class="gt">side by side</span></h2><p>From each marketplace's seller documentation, checked December 2026.</p></div>
+    <div class="rules">
+      <a class="rule rv" style="--i:0" href="amazon-main-image-requirements.html"><h3><i style="background:#FF9900"></i>Amazon<em>Full guide</em></h3><ul><li>Pure white background, <span class="v ok">255</span></li><li>Product fills <span class="v hi">85%</span> of the frame</li><li><span class="v hi">1000px+</span> for zoom, 1600px recommended</li></ul></a>
+      <a class="rule rv" style="--i:1" href="walmart-image-requirements.html"><h3><i style="background:#0071DC"></i>Walmart<em>Full guide</em></h3><ul><li>Pure white background</li><li>Square <span class="v hi">1:1</span>, at least 1500×1500</li><li>Under <span class="v hi">5 MB</span></li></ul></a>
+      <a class="rule rv" style="--i:2" href="tiktok-shop-image-requirements.html"><h3><i style="background:#FE2C55"></i>TikTok Shop<em>Full guide</em></h3><ul><li>Solid, clean background</li><li>Product fills about <span class="v hi">60%</span></li><li>600×600+, ratio 3:4 to 4:3, under 10 MB</li></ul></a>
+      <a class="rule rv" style="--i:3" href="temu-product-image-requirements.html"><h3><i style="background:#FB7701"></i>Temu<em>Full guide</em></h3><ul><li>Square <span class="v hi">1:1</span></li><li>At least <span class="v hi">800×800</span></li><li>Under 3 MB</li></ul></a>
+      <a class="rule rv" style="--i:4" href="ebay-photo-requirements.html"><h3><i style="background:#E53238"></i>eBay<em>Full guide</em></h3><ul><li>Longest side at least <span class="v hi">500px</span></li><li>1600px recommended for zoom</li><li>Under 12 MB</li></ul></a>
+      <a class="rule rv" style="--i:5" href="etsy-photo-requirements.html"><h3><i style="background:#F1641E"></i>Etsy<em>Full guide</em></h3><ul><li>At least <span class="v hi">635px</span> wide</li><li>2000px recommended</li><li>Clean, well-lit main photo</li></ul></a>
     </div>
   </section>
 
   <section id="faq">
-    <div class="eyebrow">FAQ</div>
-    <h2>Questions sellers ask</h2>
-    <p class="sub"></p>
-    <details><summary>Is it really free?</summary><p>Yes. Checking and fixing are free with no sign-up and no limit. Everything runs in your browser, so it costs us nothing to run.</p></details>
-    <details><summary>Are my photos uploaded anywhere?</summary><p>No. The photos are read and fixed inside your browser tab. They never reach a server, and closing the tab removes them.</p></details>
-    <details><summary>Why does my white background fail?</summary><p>Most "white" studio backgrounds are 240–254, not 255. Amazon and Walmart want exactly 255. The Problems view shows every off-white pixel in red, and the fix sets the background to true 255.</p></details>
-    <details><summary>Can it fix a coloured or busy background?</summary><p>Not yet. The free fix works on light, near-white backgrounds. Removing a coloured or busy background needs AI, which is coming as an optional paid feature.</p></details>
-    <details><summary>Does passing here guarantee approval?</summary><p>No. It checks the measurable rules (background, fill, size, ratio, file). Marketplaces also review things like text, logos and watermarks, which you should still check yourself.</p></details>
-    <details><summary>Which Shopify stores can I scan?</summary><p>Any Shopify store that shows its public product list, including your own. Paste the store address, for example yourstore.com.</p></details>
+    <div class="head rv"><h2>Questions sellers ask</h2></div>
+    <div class="faq">
+      <details class="rv"><summary>Is it really free?</summary><p>Yes. Checking and fixing are free, with no sign-up and no limit. It all runs in your browser, so it costs nothing to run.</p></details>
+      <details class="rv"><summary>Are my photos uploaded anywhere?</summary><p>No. Photos are read and fixed inside your browser tab. They never reach a server, and closing the tab removes them.</p></details>
+      <details class="rv"><summary>Why does my white background fail?</summary><p>Most "white" studio backgrounds measure <span class="v bad">240–254</span>, not <span class="v ok">255</span>. Amazon and Walmart want exactly 255. The Problems view paints every off-white pixel red, and the fix sets the background to true 255.</p></details>
+      <details class="rv"><summary>Can it fix a grey or busy background?</summary><p>Not yet. The free fix works on light, near-white backgrounds. Grey, coloured or busy backgrounds need AI background removal, which is coming as an optional paid feature.</p></details>
+      <details class="rv"><summary>Does passing here guarantee approval?</summary><p>No. It checks the measurable rules: background, fill, size, ratio and file. Marketplaces also review text, logos and watermarks, which you should still check yourself.</p></details>
+      <details class="rv"><summary>Which Shopify stores can I scan?</summary><p>Any Shopify store that shows its public product list, including your own. Paste the store address, for example yourstore.com.</p></details>
+    </div>
   </section>
 
-  <div class="cta-band">
-    <h2>Check your photos before the marketplace does</h2>
-    <p class="sub" style="margin-bottom:22px">Free, instant, and private. Takes less than a minute.</p>
-    <a class="btn lg" href="#tool">Check my photos</a>
+  <div class="cta rv">
+    <h2>Check your photos <span class="gt">before the marketplace does</span></h2>
+    <p>Free, instant and private. It takes less than a minute.</p>
+    <a class="btn lg" href="#tool">Check my photos <svg><use href="#i-arrow"/></svg></a>
   </div>
 </main>
 
 <footer><div class="wrap">
   <div class="cols">
-    <div><a class="brand" href="./" style="display:flex"><img src="favicon.png" alt="">Product Image Checker</a><p>Free main image checker and fixer for marketplace sellers. Made in Sydney by ForgeLab.</p></div>
+    <div><a class="brand" href="./"><img src="logo.svg" alt="">Product Image Checker</a><p>Free main image checker and fixer for marketplace sellers. Made in Sydney by ForgeLab.</p></div>
     <div><h4>Rule guides</h4><a href="amazon-main-image-requirements.html">Amazon</a><a href="walmart-image-requirements.html">Walmart</a><a href="tiktok-shop-image-requirements.html">TikTok Shop</a><a href="temu-product-image-requirements.html">Temu</a><a href="ebay-photo-requirements.html">eBay</a><a href="etsy-photo-requirements.html">Etsy</a></div>
     <div><h4>Help</h4><a href="pure-white-background.html">Make a background pure white</a><a href="zh-amazon-main-image-requirements.html">中文指南</a><a href="mailto:hello@forgelab.com.au">hello@forgelab.com.au</a></div>
     <div><h4>Listed on</h4><a href="https://twelve.tools" target="_blank">Twelve Tools</a><a href="https://dofollow.tools" target="_blank" rel="noopener"><img alt="Featured on Dofollow.Tools" width="133" height="36" loading="lazy" src="https://dofollow.tools/badge/badge_light.svg"></a></div>
   </div>
-  <div class="fine">Rules from Amazon Seller Central, Walmart Seller Center, TikTok Shop Seller University, the Temu Partner Platform, eBay and Etsy help pages (checked Dec 2026). A pre-check, not a guarantee of approval. © 2026 ForgeLab.</div>
+  <div class="fine">Rules from Amazon Seller Central, Walmart Seller Center, TikTok Shop Seller University, the Temu Partner Platform, eBay and Etsy help pages (checked Dec 2026). A pre-check, not a guarantee of approval. Demo photo: "<a href="https://commons.wikimedia.org/wiki/File:Dale_of_Norway_sweater.jpg" target="_blank" rel="noopener">Dale of Norway sweater</a>" by Menswear Market, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, background and framing changed. © 2026 ForgeLab.</div>
 </div></footer>
-
 <script src="zip.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -389,8 +581,67 @@ $("zip").onclick = async () => {
 };
 { const q = new URLSearchParams(location.search).get("rule"); document.querySelector(`.pills [data-rule="${q}"]`)?.click(); }
 $("clear").onclick = () => { entries.length = 0; $("results").innerHTML = ""; summary(); };
-// before/after demo slider
-const ba = $("ba"); ba.querySelector("input").oninput = ev => ba.style.setProperty("--cut", ev.target.value + "%");
+// ---- page UI (demo, motion, feedback); tool logic above is unchanged ----
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Hero demo: Original -> Problems -> Fixed, real tool output
+(() => {
+  const demo = $("demo"), imgs = demo.querySelectorAll(".frame img"), tabs = demo.querySelectorAll(".dtabs button"), scan = demo.querySelector(".scan");
+  const S = [
+    { verdict: ["bad", "Looks fine. Fails 2 rules."], bg: [236, "bad"], fill: [51, "bad"], shape: ["4:3", "bad"] },
+    { verdict: ["bad", "Red = not pure white"], bg: [236, "bad"], fill: [51, "bad"], shape: ["4:3", "bad"] },
+    { verdict: ["ok", "Passes Amazon"], bg: [255, "ok"], fill: [90, "ok"], shape: ["1:1", "ok"] },
+  ];
+  let cur = 0, timer;
+  const count = (el, to, suffix = "") => {
+    const from = parseInt(el.textContent) || 0;
+    if (calm || from === to) { el.textContent = to + suffix; return; }
+    const t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 3)) + suffix; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  const meter = (id, [val, cls], suffix) => { const m = $(id); m.className = "meter " + cls; typeof val === "number" ? count(m.querySelector("b"), val, suffix) : (m.querySelector("b").textContent = val); };
+  function show(n) {
+    if (n === cur) return;
+    imgs.forEach(i => i.classList.remove("in"));
+    imgs[n].classList.add("in");
+    scan.classList.remove("go"); void scan.offsetWidth; scan.classList.add("go");
+    setTimeout(() => { imgs.forEach((i, k) => { i.classList.toggle("on", k === n); i.classList.remove("in"); }); }, 1000);
+    const s = S[n], v = $("verdict");
+    v.className = "verdict " + s.verdict[0]; v.textContent = s.verdict[1];
+    meter("mBg", s.bg, ""); meter("mFill", s.fill, "%"); meter("mShape", s.shape);
+    tabs.forEach((t, k) => { t.classList.toggle("on", k === n); t.setAttribute("aria-selected", k === n); });
+    cur = n;
+  }
+  const loop = () => { clearInterval(timer); if (!calm) timer = setInterval(() => show((cur + 1) % 3), 3600); };
+  tabs.forEach((t, k) => t.onclick = () => { demo.classList.add("paused"); clearInterval(timer); show(k); });
+  demo.addEventListener("mouseenter", () => { clearInterval(timer); demo.classList.add("paused"); });
+  demo.addEventListener("mouseleave", () => { demo.classList.remove("paused"); tabs[cur].querySelector("i").style.animation = "none"; void tabs[cur].offsetWidth; tabs[cur].querySelector("i").style.animation = ""; loop(); });
+  loop();
+})();
+
+// Click ripple on every button
+document.addEventListener("pointerdown", ev => {
+  const b = ev.target.closest(".btn"); if (!b || b.disabled || calm) return;
+  const r = b.getBoundingClientRect(), z = r.width / b.offsetWidth || 1, d = Math.max(b.offsetWidth, b.offsetHeight), s = document.createElement("span");
+  s.className = "ripple"; s.style.cssText = `width:${d}px;height:${d}px;left:${(ev.clientX - r.left) / z - d / 2}px;top:${(ev.clientY - r.top) / z - d / 2}px`;
+  b.appendChild(s); setTimeout(() => s.remove(), 650);
+});
+
+// Keyboard access for the drop zone
+$("drop").addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); $("file").click(); } });
+
+// Scroll reveal
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll(".rv").forEach(el => io.observe(el));
+
+// Cursor spotlight on feature tiles
+document.querySelectorAll(".tile").forEach(t => t.addEventListener("pointermove", ev => {
+  const r = t.getBoundingClientRect(), z = r.width / t.offsetWidth || 1; t.style.setProperty("--mx", (ev.clientX - r.left) / z + "px"); t.style.setProperty("--my", (ev.clientY - r.top) / z + "px");
+}));
+
+// Store-scan ticker in the features grid
+(() => { if (calm) return; let n = 1; setInterval(() => { n = n >= 200 ? 1 : n + 7; $("tick").textContent = Math.min(n, 200); $("tickBar").style.width = Math.min(n, 200) / 2 + "%"; }, 260); })();
 </script>
 </body>
 </html>
