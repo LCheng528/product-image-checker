@@ -164,6 +164,15 @@
   .view { position:relative; aspect-ratio:1; background:repeating-conic-gradient(#e9ecf2 0 25%,#fff 0 50%) 0 0/18px 18px; }
   .view img { width:100%; height:100%; object-fit:contain; display:block; animation:fade .35s ease both; }
   @keyframes fade { from { opacity:0; } }
+  .thumbs { position:absolute; inset:0; background:#eef1f6; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; align-items:flex-end; gap:14px; padding:18px; animation:fade .3s ease both; }
+  .thumbs[hidden] { display:none; }
+  .thumbs figure { margin:0; text-align:center; }
+  .thumbs .t { overflow:hidden; background:#fff; border-radius:8px; box-shadow:0 6px 18px -8px rgba(10,17,36,.45); outline:1px solid #d6dbe6; }
+  .thumbs .sq { width:96px; aspect-ratio:1; } .thumbs .ls { width:118px; aspect-ratio:4/3; } .thumbs .pt { width:80px; aspect-ratio:4/5; }
+  .thumbs .t img { width:100%; height:100%; object-fit:cover; animation:none; }
+  .thumbs figcaption { font-size:12px; color:#556; margin-top:6px; font-weight:600; }
+  .thumbs p { flex-basis:100%; margin:4px 0 0; text-align:center; font-size:12.5px; color:#556; }
+  #summary .btn { padding:11px 15px; font-size:14px; }
   .badge { position:absolute; top:12px; left:12px; padding:5px 11px; border-radius:999px; font-size:13px; font-weight:700; color:#fff; }
   .badge.ok { background:#15b47a; } .badge.bad { background:var(--coral); } .badge.fixed { background:var(--blue); }
   .vt { display:flex; border-bottom:1px solid var(--line); }
@@ -392,6 +401,8 @@
     <div class="spacer"></div>
     <button class="btn ghost" id="fixAll">Fix all I can</button>
     <button class="btn" id="zip" disabled><svg><use href="#i-download"/></svg>Download fixed (ZIP)</button>
+    <button class="btn" id="pack" title="Every photo, sized and checked for Amazon, Walmart, TikTok Shop, Temu, eBay and Etsy"><svg><use href="#i-zip"/></svg>All 6 marketplaces (ZIP)</button>
+    <button class="btn ghost" id="csv" title="Spreadsheet of every photo and its problems">Report (CSV)</button>
     <button class="btn ghost" id="clear">Clear</button>
   </div></div>
 
@@ -423,7 +434,7 @@
       <div class="tile t-c rv act" data-go="shop" role="button" tabindex="0" style="--i:2"><div class="ic g3"><svg><use href="#i-store"/></svg></div><h3>Whole-store scan</h3><p>Paste a Shopify store and check up to <span class="v hi">200</span> main images at once.</p>
         <div class="ticker">Checking product <b id="tick">1</b> of 200<div class="bar"><i id="tickBar"></i></div></div><span class="more">Scan a store<svg><use href="#i-arrow"/></svg></span></div>
       <div class="tile t-d rv act" data-go="privacy" role="button" tabindex="0" style="--i:3"><div class="ic g4"><svg><use href="#i-shield"/></svg></div><h3>Private by design</h3><p>Photos are never uploaded. The checks run on your own computer, so nothing is stored anywhere.</p><span class="more">How it stays private<svg><use href="#i-arrow"/></svg></span></div>
-      <div class="tile t-e rv act" data-go="upload" role="button" tabindex="0" style="--i:4"><div class="ic g5"><svg><use href="#i-zip"/></svg></div><h3>Batch download</h3><p>Fix a whole folder at once and download every corrected photo in one ZIP file.</p><span class="more">Choose photos<svg><use href="#i-arrow"/></svg></span></div>
+      <div class="tile t-e rv act" data-go="upload" role="button" tabindex="0" style="--i:4"><div class="ic g5"><svg><use href="#i-zip"/></svg></div><h3>All-marketplace pack</h3><p>One click turns every photo into a correctly sized file for all six marketplaces, in one ZIP with a report.</p><span class="more">Choose photos<svg><use href="#i-arrow"/></svg></span></div>
     </div>
   </section>
 
@@ -453,7 +464,9 @@
       <details class="rv"><summary>Will fixing lower the photo quality?</summary><p>Whitening and squaring don't touch the product. If the product is small and has to be enlarged a lot to fill the frame, the result tells you so, so you can check it still looks sharp. A larger original always gives a better result.</p></details>
       <details class="rv"><summary>What file do I get back?</summary><p>A JPEG. It is re-checked after saving, and if JPEG compression pushes the white below 255, you get a PNG instead so the background stays exactly white.</p></details>
       <details class="rv"><summary>Does it detect text, logos or watermarks?</summary><p>Not yet. Those need image recognition and are planned with the AI features. For now, check the main image for added text, badges and watermarks yourself.</p></details>
-      <details class="rv"><summary>How many photos can I check at once?</summary><p>As many as your computer handles. Drop a whole folder, or scan up to 200 products from a Shopify store, then download every fixed photo as one ZIP.</p></details>
+      <details class="rv"><summary>How many photos can I check at once?</summary><p>As many as your computer handles. Drop a whole folder, or scan up to 200 products from a Shopify store, then download every fixed photo as one ZIP, or a pack with a version for each marketplace.</p></details>
+      <details class="rv"><summary>Can I get one photo ready for every marketplace?</summary><p>Yes. Press "All 6 marketplaces" after checking: you get a ZIP with a folder for Amazon, Walmart, TikTok Shop, Temu, eBay and Etsy, each photo sized for that marketplace, plus a report of what passes. Amazon and Walmart versions need a light background that can be made pure white.</p></details>
+      <details class="rv"><summary>Will my main image get cut off in search?</summary><p>Open the Thumbnails view on any result. It shows the photo cropped square, landscape and portrait, the way search grids and phone screens often trim it.</p></details>
     </div>
     <p class="faq-more rv">More detail in the guides for <a href="amazon-main-image-requirements.html">Amazon</a>, <a href="walmart-image-requirements.html">Walmart</a>, <a href="tiktok-shop-image-requirements.html">TikTok Shop</a>, <a href="temu-product-image-requirements.html">Temu</a>, <a href="ebay-photo-requirements.html">eBay</a> and <a href="etsy-photo-requirements.html">Etsy</a>. Still stuck, or want a feature? Email <a href="mailto:hello@forgelab.com.au">hello@forgelab.com.au</a>.</p>
   </section>
@@ -482,7 +495,7 @@ const entries = []; // {name, blob, card, result, fixed:{blob,result,note}}
 const tick = () => new Promise(r => setTimeout(r));
 const worker = new Worker("worker.js"), pending = new Map(); let seq = 0;
 worker.onmessage = ({ data }) => { const p = pending.get(data.id); pending.delete(data.id); data.error ? p.reject(new Error(data.error)) : p.resolve(data.value); };
-const run = (job, blob) => new Promise((resolve, reject) => { const id = ++seq; pending.set(id, { resolve, reject }); worker.postMessage({ id, job, blob, rule }); });
+const run = (job, blob, r = rule) => new Promise((resolve, reject) => { const id = ++seq; pending.set(id, { resolve, reject }); worker.postMessage({ id, job, blob, rule: r }); });
 
 const failsOf = res => res.filter(i => i.status === "fail").length;
 const meta = blob => ({ type: blob.type, bytes: blob.size });
@@ -494,8 +507,8 @@ function listHTML(res) {
 function renderCard(e) {
   const fails = failsOf(e.result), f = e.fixed;
   e.card.innerHTML = `
-    <div class="vt"><button data-v="orig" class="on">Original</button><button data-v="prob">Problems</button><button data-v="fixed" ${f?.blob ? "" : "disabled"}>Fixed</button></div>
-    <div class="view"><img alt=""><span class="badge ${fails ? "bad" : "ok"}">${fails ? fails + " problem" + (fails > 1 ? "s" : "") : "Passes"}</span></div>
+    <div class="vt"><button data-v="orig" class="on">Original</button><button data-v="prob">Problems</button><button data-v="fixed" ${f?.blob ? "" : "disabled"}>Fixed</button><button data-v="thumb">Thumbnails</button></div>
+    <div class="view"><img alt=""><div class="thumbs" hidden><figure><div class="t sq"><img alt=""></div><figcaption>Square</figcaption></figure><figure><div class="t ls"><img alt=""></div><figcaption>Landscape 4:3</figcaption></figure><figure><div class="t pt"><img alt=""></div><figcaption>Portrait 4:5</figcaption></figure><p>How the photo could be cropped in search grids and on phones. Keep the whole product inside every frame.</p></div><span class="badge ${fails ? "bad" : "ok"}">${fails ? fails + " problem" + (fails > 1 ? "s" : "") : "Passes"}</span></div>
     <div class="body"><h3></h3>
       ${f?.note ? `<div class="note">${f.note}</div>` : ""}
       <ul>${listHTML(f?.result && e.view === "fixed" ? f.result : e.result)}</ul>
@@ -512,6 +525,8 @@ function renderCard(e) {
 async function setView(e, v) {
   e.card.querySelectorAll(".vt button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   const img = e.card.querySelector(".view img"), badge = e.card.querySelector(".badge");
+  const th = e.card.querySelector(".thumbs"); th.hidden = v !== "thumb"; badge.hidden = v === "thumb";
+  if (v === "thumb") { const src = e.fixed?.blob ? (e.fixedUrl ||= URL.createObjectURL(e.fixed.blob)) : (e.url ||= URL.createObjectURL(e.blob)); th.querySelectorAll("img").forEach(i => i.src = src); }
   if (v === "orig") img.src = e.url ||= URL.createObjectURL(e.blob);
   if (v === "prob") img.src = e.probUrl ||= URL.createObjectURL(await run("problems", e.blob));
   if (v === "fixed" && e.fixed?.blob) {
@@ -609,6 +624,34 @@ $("zip").onclick = async () => {
   download(makeZip(files), `fixed-images-${rule}.zip`);
 };
 { const q = new URLSearchParams(location.search).get("rule"); document.querySelector(`.pills [data-rule="${q}"]`)?.click(); }
+// One ZIP with a folder per marketplace, plus a report of what passed
+const MK = { amazon: "Amazon", walmart: "Walmart", tiktok: "TikTok Shop", temu: "Temu", ebay: "eBay", etsy: "Etsy" };
+const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+const baseName = e => e.name.replace(/\.[a-z0-9]+$/i, "").replace(/[^\w\- ]+/g, "").slice(0, 80) || "image";
+$("pack").onclick = async () => {
+  const b = $("pack"); b.disabled = true; const files = [], rows = [["file", "marketplace", "result", "problems left", "note", "saved as"]];
+  let done = 0; const total = entries.length * 6;
+  for (const e of entries) for (const k of Object.keys(MK)) {
+    $("status").textContent = `Preparing ${MK[k]} version of ${e.name} (${++done} of ${total})…`;
+    let r; try { r = await run("pack", e.blob, k); } catch (err) { r = { note: err.message }; }
+    const name = r?.blob ? `${k}/${baseName(e)}_${k}.${r.blob.type === "image/png" ? "png" : "jpg"}` : "";
+    if (r?.blob) files.push({ name, data: new Uint8Array(await r.blob.arrayBuffer()) });
+    const left = r?.result ? r.result.filter(i => i.status === "fail").map(i => i.msg) : [];
+    rows.push([e.name, MK[k], !r?.blob ? "not made" : left.length ? "made, still fails" : "passes", left.join("; "), r?.note || "", name]);
+  }
+  files.push({ name: "report.csv", data: new TextEncoder().encode(rows.map(r => r.map(csvCell).join(",")).join("\r\n")) });
+  download(makeZip(files), "marketplace-pack.zip");
+  const made = files.length - 1; $("status").textContent = `Done: ${made} of ${total} files made. Open report.csv in the ZIP for details.`; b.disabled = false;
+};
+// Spreadsheet of the current check
+$("csv").onclick = () => {
+  const rows = [["file", "checked against", "result", "problems", "warnings", "after fix"]];
+  for (const e of entries) {
+    const by = s => (e.result || []).filter(i => i.status === s).map(i => i.msg).join("; ");
+    rows.push([e.name, MK[rule], failsOf(e.result) ? "fails" : "passes", by("fail"), by("warn"), e.fixed?.blob ? (failsOf(e.fixed.result) ? "fixed, still fails" : "fixed, passes") : (e.fixed?.note || "")]);
+  }
+  download(new Blob(["\ufeff" + rows.map(r => r.map(csvCell).join(",")).join("\r\n")], { type: "text/csv" }), `image-report-${rule}.csv`);
+};
 $("clear").onclick = () => { entries.length = 0; $("results").innerHTML = ""; summary(); };
 // ---- page UI (demo, motion, feedback); tool logic above is unchanged ----
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
