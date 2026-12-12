@@ -111,6 +111,50 @@ const P = [
        ["File", "JPG, GIF, PNG, SVG or HEIC. Transparent PNGs show black; files over 1MB may upload slowly."],
        ["Authenticity", "Each listing needs at least one unedited photo of the real item. Editing (including AI) is fine for lighting or backgrounds, but not to hide flaws or change how the item looks."]],
       ["Transparent PNGs that turn black on Etsy.", "First photo under 635px.", "Tight square crops that get cut off in thumbnails."]] },
+  { slug: "amazon-listing-suppressed-main-image", zh: "zh-amazon-listing-suppressed-main-image", rule: "amazon",
+    en: ["Amazon Listing Suppressed for Main Image (Non-Pure White Background): How to Fix | Free checker",
+      "Amazon says \"main image non-pure white background is not permitted\" and your listing is Search Suppressed? Your background is probably 240–254, not 255. Check and fix it free.",
+      "Amazon listing suppressed for the main image: how to fix it",
+      "Your listing shows as Search Suppressed and the reason mentions a non-pure white background, even though the photo looks white to you. Amazon's scanner measures pixels, and \"looks white\" is not the same as RGB 255.",
+      [["The message", "Seller Central shows the listing as Search Suppressed. The reason says the main image has a non-pure white background, which is not permitted for the product type, and asks you to submit a compliant image."],
+       ["Why it happens", "Amazon requires the main image background to be exactly RGB 255, 255, 255. Studio lighting, phone cameras and background removers usually leave 240–254, plus grey shadows or halos at the edges. A value like 252 is invisible on screen but fails the check."],
+       ["Other main image reasons", "Main image missing; text, logos, badges or watermarks on the image; product filling less than 85% of the frame; image under 1000px, so no zoom."],
+       ["Fix it", "Drop the photo into the checker: off-white pixels are painted red. Press Fix it to set the background to exactly 255 and fill the frame, then download."],
+       ["After uploading", "Replace the main image in Manage Inventory and save. Sellers report the suppression can take 24–48 hours to clear; if it stays longer, open a case with Seller Support quoting the ASIN."]],
+      ["Assuming a white backdrop means a white background.", "Leaving a soft shadow that turns into a grey band at the bottom.", "Fixing the image but uploading it to the wrong slot instead of MAIN.", "Re-saving as a heavily compressed JPEG, which shifts whites below 255."]],
+    zhc: ["亚马逊主图非纯白背景导致 Listing 被屏蔽（Search Suppressed）怎么办 | 免费检测",
+      "亚马逊提示主图“非纯白背景不被允许”，Listing 被搜索屏蔽？你的背景很可能是240到254，而不是255。免费检测并一键修复。",
+      "亚马逊主图非纯白背景，Listing 被屏蔽怎么办",
+      "Listing 显示 Search Suppressed，原因写着主图背景不是纯白，可是你看着明明是白色。亚马逊是按像素检测的，“看起来白”不等于 RGB 255。",
+      [["提示内容", "卖家后台显示 Listing 被搜索屏蔽，原因是主图背景非纯白，该商品类型不允许，需要提交合规图片解除屏蔽。"],
+       ["原因", "亚马逊要求主图背景正好是 RGB 255, 255, 255。摄影棚灯光、手机拍摄和抠图工具通常只能做到240到254，边缘还常带灰色阴影或灰边。252这样的数值肉眼看不出，但检测不合格。"],
+       ["其他主图原因", "缺少主图；图上有文字、Logo、角标或水印；产品占比不到85%；图片小于1000像素无法放大。"],
+       ["修复方法", "把图片拖进检测工具，不够白的像素会标成红色。点击“Fix it”把背景设为正好255并调整占比，然后下载。"],
+       ["上传之后", "在库存管理里替换主图并保存。卖家反馈屏蔽通常要24到48小时才会解除；如果更久，带上 ASIN 联系卖家支持。"]],
+      ["以为用了白色背景布，背景就是纯白。", "柔和阴影在底部变成一条灰带。", "修好了图却没有上传到 MAIN 主图位置。", "重新保存成高压缩 JPEG，白色被压到255以下。"]] },
+  { slug: "tiktok-shop-image-rejected", rule: "tiktok",
+    en: ["TikTok Shop Product Image Rejected or Low Quality: Reasons and Fixes | Free checker",
+      "TikTok Shop flagged your first image: low resolution, low-quality background, product too small or cut off, promo stickers. What each reason means and how to fix it free.",
+      "TikTok Shop image rejected or rated low quality: how to fix it",
+      "TikTok Shop's listing diagnosis grades the first image and lowers listing quality, or rejects the product, when it breaks the rules. These are the image reasons in TikTok Shop's own diagnosis list and what to do about each.",
+      [["First image: low resolution", "The first image must be at least 600 × 600 px. Re-export larger; don't just upscale a tiny photo, which looks blurry."],
+       ["First image: low-quality background", "Use a plain, solid colour background; white is recommended. Busy lifestyle scenes belong in later images."],
+       ["First image: product too small", "The product must be prominent. TikTok's guide says it should take up at least 60% of the frame."],
+       ["First image: product cut off", "Show the entire product, not cropped at the edges."],
+       ["Text, logos, watermarks, stickers", "No logos, watermarks, graphics, text, or promotion stickers such as \"free shipping\" or \"best sale\" on the first image. No colour borders or collages."],
+       ["Fix it", "Run the photo through the checker with TikTok Shop selected. It flags size, background, fill and ratio; Fix it pads to a square, whitens a light background and sizes the product."]],
+      ["Using a collage of several photos as the first image.", "Adding a \"sale\" sticker to the main photo.", "A dark or patterned background behind the product.", "Cropping the product to make it look bigger."]] },
+  { slug: "walmart-image-rejected", rule: "walmart",
+    en: ["Walmart Product Image Rejected: White Background, Size and Border Rules | Free checker",
+      "Walmart image rejected or item not publishing? Main images need seamless white RGB 255, square 1:1, 1500px+ for zoom, 5MB max, no ground shadows. Check and fix free.",
+      "Walmart product image rejected: how to fix it",
+      "Walmart can reject or remove images that don't meet its content standards, and an item won't publish while it uses a placeholder. These are the main image rules most often missed.",
+      [["Background", "Seamless white, RGB 255, 255, 255, with no ground shadows on silo (cut-out) images."],
+       ["Size and shape", "Square 1:1. 2200 × 2200 px recommended, at least 1500 × 1500 px for zoom. JPEG, PNG or BMP (no GIF), 5 MB or less, RGB colour."],
+       ["Framing", "Centre the product with about a 5% border to the nearest edge of the frame. Don't enlarge small images to fill space."],
+       ["Content", "Front view only. No watermarks, seller logos or names, extra graphics, text, or \"sold out\" messaging. No accessories that aren't included."],
+       ["Fix it", "Select Walmart in the checker. It measures the background, ratio and size; Fix it sets the background to 255 and squares the canvas."]],
+      ["Leaving a soft floor shadow under the product.", "Uploading a 1000px image, below the 1500px zoom minimum.", "Huge files straight from the camera, over 5 MB.", "Non-square images that get padded unevenly."]] },
   { slug: "pure-white-background", zh: "zh-pure-white-background", rule: "amazon",
     en: ["How to Make a Product Photo Background Pure White (RGB 255) | Free tool",
       "Why your 'white' background fails Amazon and Walmart, and how to make it exactly RGB 255 in one click, free, in your browser.",
@@ -139,12 +183,13 @@ const page = (lang, slug, alt, rule, [title, desc, h1, intro, rows, mistakes]) =
 <html lang="${lang === "zh" ? "zh-CN" : "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title><meta name="description" content="${desc}">
 <link rel="canonical" href="${BASE}${slug}.html">${altLink}
-<style>body{margin:0;font:16px/1.6 system-ui,sans-serif;color:#14171f;background:#f6f7f9}main{max-width:760px;margin:0 auto;padding:40px 20px}
-h1{font-size:1.9rem;line-height:1.2;letter-spacing:-.02em}table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e3e6ec}
-td,th{padding:10px 12px;border-bottom:1px solid #e3e6ec;text-align:left;vertical-align:top}th{width:32%;color:#5b6475;font-weight:600}
-.cta{display:inline-block;margin:18px 0;background:#3b5bfd;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:600}
-.muted{color:#5b6475;font-size:.9rem}nav{font-size:.9rem}nav a{color:#3b5bfd}</style></head><body><main>
-<nav><a href="./">Product Image Checker</a>${alt ? ` · <a href="${alt}.html">${t.other}</a>` : ""}</nav>
+<link rel="icon" href="favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>body{margin:0;font:16px/1.65 Figtree,system-ui,sans-serif;color:#B6C0DE;background:#0A1124 radial-gradient(900px 500px at 85% -10%,rgba(91,124,255,.22),transparent 60%) no-repeat}main{max-width:820px;margin:0 auto;padding:36px 24px 60px}
+h1,h2{font-family:"Bricolage Grotesque",sans-serif;color:#EEF2FF;letter-spacing:-.025em}h1{font-size:clamp(1.9rem,4vw,2.6rem);line-height:1.12;margin:28px 0 14px}h2{font-size:1.4rem;margin:36px 0 12px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#101a35;border:1px solid #22305a;border-radius:14px;overflow:hidden}td,th{padding:14px 16px;border-bottom:1px solid #22305a;text-align:left;vertical-align:top}tr:last-child td,tr:last-child th{border-bottom:0}th{width:30%;color:#EEF2FF;font-weight:600}
+li{margin:6px 0}li::marker{color:#FF4D6D}.cta{display:inline-block;margin:18px 0;background:linear-gradient(100deg,#8B6CFF,#5B7CFF 50%,#2FD1F0);color:#fff;padding:13px 20px;border-radius:10px;text-decoration:none;font-weight:600;box-shadow:0 8px 24px -8px rgba(91,124,255,.7);transition:transform .18s,box-shadow .25s}.cta:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(91,124,255,.9)}
+.muted{color:#8390b5;font-size:.9rem}nav{display:flex;align-items:center;gap:10px;font-size:.95rem}nav a{color:#B6C0DE;text-decoration:none}nav a:first-child{display:inline-flex;align-items:center;gap:9px;color:#EEF2FF;font-weight:700}nav img{width:28px;height:28px;border-radius:7px}nav a:hover{color:#EEF2FF}</style></head><body><main>
+<nav><a href="./"><img src="logo.svg" alt="">Product Image Checker</a>${alt ? ` · <a href="${alt}.html">${t.other}</a>` : ""}</nav>
 <h1>${h1}</h1><p>${intro}</p>
 <a class="cta" href="${href}">${t.cta}</a>
 <h2>${t.rules}</h2><table>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>
