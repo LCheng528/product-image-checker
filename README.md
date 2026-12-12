@@ -16,7 +16,7 @@ Free in-browser tool that checks product photos against marketplace main-image r
 | File | Role |
 |---|---|
 | `index.html` | Landing page + tool UI |
-| `checks.js` | Rule definitions and pixel checks (shared by page, worker, tests) |
+| `checks.js` | Rule definitions and pixel checks (used by the worker and the tests) |
 | `worker.js` | Web Worker that runs checks and fixes off the main thread |
 | `zip.js` | Minimal ZIP writer for the batch download |
 | `RULES.md` | Each marketplace rule with its official source |
