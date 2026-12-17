@@ -62,3 +62,24 @@ assert.deepStrictEqual(statuses(r), [], "eBay accepts coloured bg at 600px");
 r = checkImage(img(600, 600, [255, 255, 255], 0.9), meta, "etsy");
 assert(r.some(x => x.status === "fail" && x.msg.includes("minimum 635")), "Etsy 635px");
 console.log("new marketplaces OK");
+
+// Photo on blue cloth pasted onto a white canvas (Mei's ring): must fail, and the free fix must not pass it.
+const { hasBackdrop } = require("./checks.js");
+function pasted(w, h) {
+  const data = new Uint8ClampedArray(w * h * 4).fill(255);
+  for (let y = 100; y < 700; y++) for (let x = 40; x < 760; x++) {
+    const shade = 0.5 + 0.5 * Math.sin(x / 30) * Math.cos(y / 40); // folds: light and dark blue
+    const inRing = (x - 400) ** 2 + (y - 400) ** 2 < 150 ** 2;
+    data.set(inRing ? [210, 170, 40, 255] : [60 + 50 * shade, 50 + 45 * shade, 120 + 60 * shade, 255], (y * w + x) * 4);
+  }
+  return { width: w, height: h, data };
+}
+const ring = pasted(800, 800);
+assert(hasBackdrop(ring), "blue backdrop detected");
+for (const m of ["amazon", "tiktok", "walmart"])
+  assert(checkImage(ring, meta, m).some(x => x.status === "fail" && x.msg.includes("own coloured backdrop")), m + " fails pasted backdrop");
+assert(!checkImage(ring, meta, "ebay").some(x => x.msg.includes("backdrop")), "eBay allows any background");
+assert(hasBackdrop(whiten(ring)), "whitening the outer frame doesn't remove the backdrop");
+assert(!hasBackdrop(img(1600, 1600, [255, 255, 255], 0.9)), "plain one-colour product is not a backdrop");
+console.log("backdrop OK");
+assert(!checkImage(ring, meta, "tiktok").some(x => x.status === "pass" && x.msg.startsWith("Background")), "no contradictory background pass");

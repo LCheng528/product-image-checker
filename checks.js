@@ -23,7 +23,7 @@ const RULES = {
     bg: null, fill: null, maxMB: 12, types: ["image/jpeg", "image/png", "image/gif", "image/tiff", "image/bmp", "image/webp", "image/heic", "image/avif"],
   },
   etsy: {
-    name: "Etsy first listing photo", minW: 635, minH: 635,
+    name: "Etsy first listing photo", minW: 635, minH: 635, recShort: 2000, noPortrait: true,
     bg: null, fill: null, maxMB: null, types: ["image/jpeg", "image/png", "image/gif", "image/svg+xml", "image/heic"],
   },
 };
@@ -83,6 +83,42 @@ function layout(box, ruleKey) {
   const dw = Math.round(box.w * scale), dh = Math.round(box.h * scale);
   return { size, scale, dx: (size - dw) >> 1, dy: (size - dh) >> 1, dw, dh };
 }
+
+// Share of the product box taken up by a coloured backdrop, e.g. a photo on blue cloth pasted onto white.
+// Sign: the box's own outline is almost all one non-light colour, and that colour also fills much of the inside.
+// "Colour" = hue (or "grey" for unsaturated pixels), so folds and shadows in the cloth still count as the same colour.
+// shortcut: a box-shaped product with a wide one-colour border (packaging, a book) can trigger it; the message says so.
+function hueSat(d, i) {
+  const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn;
+  if (mx === 0 || c / mx < 0.15) return null; // greyish: no reliable hue
+  const h = mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4;
+  return (h * 60 + 360) % 360;
+}
+function backdropShare(img) {
+  const box = productBox(whiten(img));
+  if (!box || box.w < 40 || box.h < 40) return 0;
+  const { width: w, data: d } = img;
+  const light = i => Math.min(d[i], d[i + 1], d[i + 2]) >= 235;
+  const per = [], x0 = box.x + 2, x1 = box.x + box.w - 3, y0 = box.y + 2, y1 = box.y + box.h - 3;
+  for (let x = x0; x <= x1; x++) per.push((y0 * w + x) * 4, (y1 * w + x) * 4);
+  for (let y = y0; y <= y1; y++) per.push((y * w + x0) * 4, (y * w + x1) * 4);
+  const dark = per.filter(i => !light(i));
+  if (dark.length < per.length * 0.95) return 0; // outline is mostly white: a normal cut-out product
+  const hues = dark.map(i => hueSat(d, i)), coloured = hues.filter(h => h !== null);
+  let close;
+  if (coloured.length < dark.length / 2) close = i => !light(i) && hueSat(d, i) === null; // grey backdrop
+  else {
+    const m = Math.atan2(coloured.reduce((s, h) => s + Math.sin(h * Math.PI / 180), 0), coloured.reduce((s, h) => s + Math.cos(h * Math.PI / 180), 0)) * 180 / Math.PI;
+    close = i => { const h = hueSat(d, i); return h !== null && Math.abs(((h - m + 540) % 360) - 180) < 25; };
+  }
+  if (per.filter(close).length < per.length * 0.8) return 0; // outline isn't one colour
+  let n = 0, hit = 0;
+  for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) { n++; if (close((y * w + x) * 4)) hit++; }
+  return hit / n;
+}
+
+// A third or more of the box is one backdrop colour, but not all of it (all = a plain one-colour product).
+const hasBackdrop = img => { const s = backdropShare(img); return s >= 0.3 && s <= 0.97; };
 
 // Measures everything once; checks below only read these numbers.
 function analyze(img) {
@@ -155,6 +191,15 @@ function checkImage(img, meta, ruleKey) {
     if (a.bgSpread <= 12) add("pass", "Background is one solid colour");
     else add("fail", "Background is not one solid colour", "Use a plain background; white recommended");
   }
+  if (R.recShort && Math.min(a.w, a.h) < R.recShort) add("warn", `Shortest side ${Math.min(a.w, a.h)}px; ${R.recShort}px+ recommended`, "Fine to list, but larger photos look sharper when zoomed");
+  if (R.noPortrait && a.h > a.w * 1.05) add("warn", "Portrait photo: the first photo shows best landscape or square", "Crop to square or 4:3 landscape");
+  if (!R.bg) out.push({ status: "info", msg: `${R.name.split(" ")[0]} has no background or fill rule, so only size, shape and file type are checked. A clean, plain background still sells better` });
+  if (R.bg && hasBackdrop(img)) {
+    const bgPass = out.findIndex(i => i.status === "pass" && i.msg.startsWith("Background")); // the frame passed, but the backdrop doesn't
+    if (bgPass >= 0) out.splice(bgPass, 1);
+    add("fail", "Product sits on its own coloured backdrop inside the frame (a photo pasted onto white?). The background right behind the product counts too",
+      "Remove the background (AI) or reshoot on white. If that coloured rectangle is the product itself (a box, a book), ignore this");
+  }
 
   if (R.fill) {
     if (!a.found) add("fail", "No product found on the background");
@@ -163,8 +208,8 @@ function checkImage(img, meta, ruleKey) {
   }
   if (a.touchesEdge && R.bg) add("warn", "Product touches the image edge, may look cropped", "Leave a small margin; show the whole product");
   if (R.bg === "white255" && a.found && a.fringe > 3) add("warn", "Wide off-white band around the product (grey halo, or a soft shadow)", "If it is a cut-out halo, re-cut the edges; a natural shadow is usually fine");
-  out.push({ status: "info", msg: "Not checked yet: text, logos, watermarks, props (coming with AI check)" });
+  out.push({ status: "info", msg: "Not checked: text, logos, watermarks and props. Check those by eye" });
   return out;
 }
 
-if (typeof module !== "undefined") module.exports = { RULES, FIX, analyze, checkImage, bgMask, whiten, productBox, layout };
+if (typeof module !== "undefined") module.exports = { RULES, FIX, backdropShare, hasBackdrop, analyze, checkImage, bgMask, whiten, productBox, layout };

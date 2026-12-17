@@ -14,7 +14,8 @@ async function fix(e, rule) {
   const src = await pixelsOf(e.blob);
   const white = whiten(src);
   const a = analyze(white);
-  if (a.borderWhitePct < 99) return { note: "Background isn't white or near-white, so it can't be fixed automatically. Background removal (AI) is coming." };
+  if (a.borderWhitePct < 99) return { note: "The background isn't white or near-white, so the free fix can't clean it. Use Remove background (AI) below, or reshoot on white." };
+  if (hasBackdrop(src)) return { note: "The product sits on its own coloured backdrop inside the white frame. The free fix only whitens the outer frame, so it can't fix this. Use Remove background (AI) below, or reshoot on white." };
   const box = productBox(white);
   if (!box) return { note: "No product found." };
   const L = layout(box, rule);
