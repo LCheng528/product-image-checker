@@ -61,6 +61,11 @@ r = checkImage(img(600, 400, [200, 100, 100], 0.5), meta, "ebay");
 assert.deepStrictEqual(statuses(r), [], "eBay accepts coloured bg at 600px");
 r = checkImage(img(600, 600, [255, 255, 255], 0.9), meta, "etsy");
 assert(r.some(x => x.status === "fail" && x.msg.includes("minimum 635")), "Etsy 635px");
+r = checkImage(img(480, 900, [255, 255, 255], 0.8), meta, "google");
+assert(r.some(x => x.status === "fail" && x.msg.includes("minimum 500")), "Google 500px floor on the short side");
+assert.deepStrictEqual(statuses(checkImage(img(500, 500, [90, 160, 90], 0.8), meta, "google")), [], "Google accepts 500px, any background");
+assert.deepStrictEqual(layout({ x: 0, y: 0, w: 200, h: 100 }, "google"), { size: 500, scale: 1, dx: 150, dy: 200, dw: 200, dh: 100 }, "Google fix pads small photos, never enlarges");
+assert.strictEqual(layout({ x: 0, y: 0, w: 3000, h: 3000 }, "google").size, 1500);
 console.log("new marketplaces OK");
 
 // Photo on blue cloth pasted onto a white canvas (Mei's ring): must fail, and the free fix must not pass it.

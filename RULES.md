@@ -34,3 +34,15 @@ Recheck every few months; rules drift.
 - **Walmart:** marketplacelearn.walmart.com "Product detail page: Image guidelines & requirements" (updated 12 May 2026), and Walmart Content Standards PDF (Apr 2026).
 - **eBay:** ebay.com/help Picture policy (id 4370) and Adding pictures to listings (id 4148).
 - **Etsy:** help.etsy.com "Requirements and Best Practices for Images in Your Etsy Shop".
+
+## Added 22 Dec 2026: Google Shopping (Merchant Center)
+| Rule | Value |
+|---|---|
+| Size | ≥500×500 for every product image, main and additional, **from 31 Jan 2027** (until then 100×100, clothing 250×250); ~1500×1500 recommended |
+| File | ≤16 MB, ≤64 megapixels; JPEG, WebP, PNG, GIF, BMP, TIFF |
+| Fill | 75–90% recommended, not required |
+| Background | No rule on the image_link page |
+| Banned | Promotional text, prices, watermarks, added logos, borders, placeholders |
+| AI images | Must keep AI-generated metadata (IPTC) |
+
+Sources: support.google.com/merchants/answer/16989427, /6324350, /12159030; help.shopify.com/en/manual/online-sales-channels/marketplaces/google/requirements (all read 22 Dec 2026). Google's pages disagree on when warnings began (April vs July 2026), so no page states it.

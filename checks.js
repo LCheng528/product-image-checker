@@ -22,6 +22,10 @@ const RULES = {
     name: "eBay photo", hardMin: 500, minSide: 500, recSide: 1600, maxSide: Infinity,
     bg: null, fill: null, maxMB: 12, types: ["image/jpeg", "image/png", "image/gif", "image/tiff", "image/bmp", "image/webp", "image/heic", "image/avif"],
   },
+  google: { // Merchant Center: 500px floor for every product image, enforced from 31 Jan 2027
+    name: "Google Shopping image", minW: 500, minH: 500, recShort: 1500, maxMP: 64,
+    bg: null, fill: null, maxMB: 16, types: ["image/jpeg", "image/png", "image/gif", "image/tiff", "image/bmp", "image/webp"],
+  },
   etsy: {
     name: "Etsy first listing photo", minW: 635, minH: 635, recShort: 2000, noPortrait: true,
     bg: null, fill: null, maxMB: null, types: ["image/jpeg", "image/png", "image/gif", "image/svg+xml", "image/heic"],
@@ -76,10 +80,12 @@ function productBox({ width: w, height: h, data: d }) {
 
 // Where to draw the product on a new square canvas so it meets the marketplace's fill rule.
 const FIX = { amazon: { size: 2000, fill: 0.9 }, tiktok: { size: 1200, fill: 0.8 }, temu: { size: 1200, fill: 0.85 },
-  walmart: { size: 2200, fill: 0.9 }, ebay: { size: 1600, fill: 0.85 }, etsy: { size: 2000, fill: 0.85 } };
+  walmart: { size: 2200, fill: 0.9 }, ebay: { size: 1600, fill: 0.85 }, etsy: { size: 2000, fill: 0.85 },
+  google: { size: 1500, fill: 0.85, min: 500 } }; // min = pad only, never enlarge: Google says not to scale images up
 function layout(box, ruleKey) {
-  const { size, fill } = FIX[ruleKey];
-  const scale = (size * fill) / Math.max(box.w, box.h);
+  const { size: full, fill, min } = FIX[ruleKey], long = Math.max(box.w, box.h);
+  const size = min ? Math.min(full, Math.max(min, Math.ceil(long / fill))) : full;
+  const scale = Math.min((size * fill) / long, min ? 1 : Infinity);
   const dw = Math.round(box.w * scale), dh = Math.round(box.h * scale);
   return { size, scale, dx: (size - dw) >> 1, dy: (size - dh) >> 1, dw, dh };
 }
@@ -167,6 +173,7 @@ function checkImage(img, meta, ruleKey) {
   if (meta.type && !R.types.includes(meta.type)) add("fail", `File type ${meta.type} not accepted`, `Use ${R.types.map(t => t.split("/")[1].toUpperCase()).join(", ")}`);
   if (R.maxMB && meta.bytes > R.maxMB * 1e6) add("fail", `File is ${(meta.bytes / 1e6).toFixed(1)} MB, limit ${R.maxMB} MB`, "Export at lower JPEG quality");
 
+  if (R.maxMP && a.w * a.h > R.maxMP * 1e6) add("fail", `Image is ${Math.round(a.w * a.h / 1e6)} megapixels, limit ${R.maxMP}`, "Downscale");
   if (R.hardMin) {
     if (long < R.hardMin) add("fail", `Longest side ${long}px, minimum ${R.hardMin}px`, `Re-export at ${R.recSide}px+`);
     else if (long < R.minSide) add("fail", `Longest side ${long}px: no zoom below ${R.minSide}px`, `Re-export at ${R.recSide}px+`);
