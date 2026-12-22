@@ -44,5 +44,6 @@ Recheck every few months; rules drift.
 | Background | No rule on the image_link page |
 | Banned | Promotional text, prices, watermarks, added logos, borders, placeholders |
 | AI images | Must keep AI-generated metadata (IPTC) |
+| Google's own fix | Automatic Image Improvement enlarges some images; optimized ones meet the new rule (label "Image resolution optimizations applied"); if quality would drop, the original stays |
 
 Sources: support.google.com/merchants/answer/16989427, /6324350, /12159030; help.shopify.com/en/manual/online-sales-channels/marketplaces/google/requirements (all read 22 Dec 2026). Google's pages disagree on when warnings began (April vs July 2026), so no page states it.
